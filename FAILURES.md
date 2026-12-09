@@ -2,6 +2,19 @@
 
 What didn't work and why, so we don't repeat it. Most recent on top.
 
+## 2026-12-09 — "checkout main, pull, tag" release runbook on a diverged checkout
+
+**Tags:** release, git
+
+The release instructions were `git checkout main && git pull`, then `git tag
+v1.3.1` on HEAD. The local checkout had 2 unpushed commits (Sept) and was 3
+behind origin. `git pull` would have made a merge commit containing
+unreleased work, and the tag would have shipped it to PyPI. Caught by
+`git status -sb` showing `ahead 2, behind 3` before pulling. Fix: tag the
+release commit on origin/main by SHA (`git tag v1.3.1 <sha>`), which needs no
+pull and touches no local branch.
+
+
 ## 2026-07-27 — `python -m data_hygiene_auditor.cli` does nothing
 
 **Tags:** cli, tooling

@@ -2,6 +2,18 @@
 
 Durable choices with rationale. Most recent on top.
 
+### 2026-12-09 — Tag releases by SHA on origin/main, never on local HEAD after a pull
+
+- **Why:** Local checkouts here diverge (parallel sessions, other machines).
+  Tagging local HEAD after `git pull` can put unpushed or merge commits into a
+  PyPI release. Tagging the reviewed "Release x.y.z" commit by SHA after
+  `git fetch` is exact and leaves the working tree alone.
+- **Scope:** Every version tag that triggers `publish.yml`.
+- **Do not:** Run `git tag vX.Y.Z` with no commit argument. Do not pull to
+  prepare a release. Check `git show <sha>:pyproject.toml` for the version
+  before tagging.
+
+
 ### 2026-08-07 — HTML/PDF report byte-nondeterminism (fixed 2026-08-10)
 
 Two distinct sources made the same input produce different report bytes

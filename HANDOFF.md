@@ -2,6 +2,17 @@
 
 Session-to-session continuity for data-hygiene-auditor. Most recent entry on top.
 
+## 2026-12-09 22:35
+
+**Started from:** `9373ed0 Release 1.3.1` already on origin/main (version bumped), untagged. Local `main` had diverged: 2 unpushed September commits, 3 remote commits behind.
+
+**Did:** Released **1.3.1 to PyPI**. Skipped the `git pull` step because local main had diverged; with the owner's yes, tagged `v1.3.1` on `9373ed0` by SHA and pushed the tag. Publish to PyPI run 48363293322: build, test, publish all green. Verified on the PyPI JSON API and the project page (wheel + sdist, 2026-12-09 17:35 UTC). The 2 local commits (gitleaks pre-commit hook, PLAN.md audit) reached origin through a `pull --rebase` + push run outside this session; origin main is now `33bb59e`. No code changes.
+
+**State:** 1.3.1 live on PyPI. `v1.3.1` → `9373ed0`. `main` = origin/main = `33bb59e`. Open items from the 2026-09-23 audit in PLAN.md and the Red-42 fill xfail below are untouched.
+
+**Next:** Run `git fetch` first. Work the 2026-09-23 audit findings in PLAN.md, critical first: pandas default `na_values` in `load_sheets()` swallows `N/A`/`NULL`/blank before detection. /improve review due 2026-12-22.
+
+
 ## 2026-07-28 — un-pinned defect, fix not written
 
 `TestPaletteModule.test_severity_aliases_match` asserted `SEV_HIGH == RED_42`
