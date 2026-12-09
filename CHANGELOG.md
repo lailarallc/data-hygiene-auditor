@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-09
+
 ### Fixed
 - README "What It Detects" now states **9** date patterns (was 6), matching
   `DATE_PATTERNS` in `detection.py` (7 phone / 6 currency were already correct).
@@ -13,6 +15,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Regenerated the committed `samples/output/` reports from current source so the
   shipped showcase artifacts reflect the 1.3.0 tool.
+- README wording and footer updated; README and project links now point to
+  the `lailarallc` GitHub organization.
+- CI runs on the current Python release instead of a fixed version list.
 
 ## [1.3.0] - 2026-08-05
 
