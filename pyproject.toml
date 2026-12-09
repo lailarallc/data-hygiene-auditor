@@ -76,7 +76,7 @@ exclude = ["generate_sample.py"]
 select = ["E", "F", "W", "I"]
 
 [project.urls]
-Homepage = "https://github.com/MsShawnP/Data-Hygiene-Auditor"
-Repository = "https://github.com/MsShawnP/Data-Hygiene-Auditor"
-Issues = "https://github.com/MsShawnP/Data-Hygiene-Auditor/issues"
-Changelog = "https://github.com/MsShawnP/Data-Hygiene-Auditor/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/lailarallc/data-hygiene-auditor"
+Repository = "https://github.com/lailarallc/data-hygiene-auditor"
+Issues = "https://github.com/lailarallc/data-hygiene-auditor/issues"
+Changelog = "https://github.com/lailarallc/data-hygiene-auditor/blob/main/CHANGELOG.md"

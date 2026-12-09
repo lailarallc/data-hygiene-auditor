@@ -11,7 +11,7 @@ data-hygiene-audit --input customers.xlsx --output ./reports
 
 Phone numbers stored seven different ways in the same column. "TBD" sitting in a status field for three years. A customer record that looks unique until you notice that whitespace and casing are the only things separating it from four others. These are the issues consultants inherit when they take over someone else's spreadsheet — and the ones nobody finds until they're already in production.
 
-The Data Hygiene Auditor scans Excel, CSV, and TSV files for the specific real-world failure modes that show up in actual consulting engagements: mixed-format inconsistencies, fields used for the wrong purpose, placeholder values that escaped into production, and phantom duplicates hiding behind cosmetic differences.
+The Data Hygiene Auditor scans Excel, CSV, and TSV files for the specific real-world failure modes that show up in real spreadsheets: mixed-format inconsistencies, fields used for the wrong purpose, placeholder values that escaped into production, and phantom duplicates hiding behind cosmetic differences.
 
 A single run produces three reports tailored to three audiences: an **HTML report** for the stakeholder meeting, an **Excel findings file** for the person doing the cleanup, and a **PDF** for the deliverable folder.
 
@@ -52,24 +52,24 @@ A single run produces three files:
 
 ## See It In Action
 
-Real outputs from a real run are committed to this repo so you can preview them without installing anything. They were produced from the deliberately-messy demo file under [samples/](https://github.com/MsShawnP/data-hygiene-auditor/tree/main/samples/) — a 30-row, 2-sheet workbook that exercises every detection category. The run reported **59 issues** (23 High, 20 Medium, 16 Low).
+Real outputs from a real run are committed to this repo so you can preview them without installing anything. They were produced from the deliberately-messy demo file under [samples/](https://github.com/lailarallc/data-hygiene-auditor/tree/main/samples/) — a 30-row, 2-sheet workbook that exercises every detection category. The run reported **59 issues** (23 High, 20 Medium, 16 Low).
 
 | File | Description |
 |------|-------------|
-| [samples/input/sample_messy_data.xlsx](https://github.com/MsShawnP/data-hygiene-auditor/blob/main/samples/input/sample_messy_data.xlsx) | Input — the messy workbook |
-| [samples/output/sample_messy_data_audit_report.html](https://github.com/MsShawnP/data-hygiene-auditor/blob/main/samples/output/sample_messy_data_audit_report.html) | HTML stakeholder report |
-| [samples/output/sample_messy_data_audit_findings.xlsx](https://github.com/MsShawnP/data-hygiene-auditor/blob/main/samples/output/sample_messy_data_audit_findings.xlsx) | Excel findings file |
-| [samples/output/sample_messy_data_audit_report.pdf](https://github.com/MsShawnP/data-hygiene-auditor/blob/main/samples/output/sample_messy_data_audit_report.pdf) | PDF deliverable |
+| [samples/input/sample_messy_data.xlsx](https://github.com/lailarallc/data-hygiene-auditor/blob/main/samples/input/sample_messy_data.xlsx) | Input — the messy workbook |
+| [samples/output/sample_messy_data_audit_report.html](https://github.com/lailarallc/data-hygiene-auditor/blob/main/samples/output/sample_messy_data_audit_report.html) | HTML stakeholder report |
+| [samples/output/sample_messy_data_audit_findings.xlsx](https://github.com/lailarallc/data-hygiene-auditor/blob/main/samples/output/sample_messy_data_audit_findings.xlsx) | Excel findings file |
+| [samples/output/sample_messy_data_audit_report.pdf](https://github.com/lailarallc/data-hygiene-auditor/blob/main/samples/output/sample_messy_data_audit_report.pdf) | PDF deliverable |
 
-![Summary cards at the top of the HTML report](https://raw.githubusercontent.com/MsShawnP/data-hygiene-auditor/main/samples/output/screenshots/summary_cards.png)
+![Summary cards at the top of the HTML report](https://raw.githubusercontent.com/lailarallc/data-hygiene-auditor/main/samples/output/screenshots/summary_cards.png)
 
 *Top of the HTML report. The four cards show total issue count and a breakdown by severity, generated from a 30-row, 2-sheet sample workbook designed to exercise every detection category. Below the summary, findings are organized by sheet and by column.*
 
-![Multiple stacked findings on a single column](https://raw.githubusercontent.com/MsShawnP/data-hygiene-auditor/main/samples/output/screenshots/multiple_findings_one_column.png)
+![Multiple stacked findings on a single column](https://raw.githubusercontent.com/lailarallc/data-hygiene-auditor/main/samples/output/screenshots/multiple_findings_one_column.png)
 
 *One column (`FirstName`) with multiple stacked issues at different severities. The yellow progress bar shows the missing-data rate (13.3%, with 1 whitespace-only value), and four findings are stacked underneath: a LOW high-missing-rate flag, a HIGH "code stuffed in name field" flag with a concrete example from row 16, a MEDIUM placeholder detection for "Test", and a LOW placeholder detection for "TBD".*
 
-![Format distribution table on the Phone column](https://raw.githubusercontent.com/MsShawnP/data-hygiene-auditor/main/samples/output/screenshots/format_distribution_table.png)
+![Format distribution table on the Phone column](https://raw.githubusercontent.com/lailarallc/data-hygiene-auditor/main/samples/output/screenshots/format_distribution_table.png)
 
 *The `Phone` column finding showing a HIGH severity Mixed Phone Formats issue: 17 of 26 values deviate from the dominant format. The embedded table breaks down the actual format distribution found in the data, so a reader can see exactly which variants are present and how often. Below it, additional findings on the same column flag a placeholder ("TBD") and a suspicious repetition ("(555) 123-4567" appearing 3 times).*
 
@@ -250,7 +250,7 @@ Each rule requires: `name`, `description`, `severity` (High/Medium/Low), `condit
 | `disallowed_values` | Array of strings | Values found in the disallowed set (case-insensitive) |
 | `max_missing_pct` | Number (0-100) | Missing percentage exceeds threshold |
 
-See [`samples/rules_example.json`](https://github.com/MsShawnP/data-hygiene-auditor/blob/main/samples/rules_example.json) for a working example with 4 rules.
+See [`samples/rules_example.json`](https://github.com/lailarallc/data-hygiene-auditor/blob/main/samples/rules_example.json) for a working example with 4 rules.
 
 ## Multi-file Mode
 
@@ -304,7 +304,7 @@ Findings appear as code scanning alerts in the GitHub Security tab.
 
 ## Regenerating the Sample Data
 
-`generate_sample.py` recreates the deliberately-messy demo workbook at `samples/input/sample_messy_data.xlsx`. Run it if you want to modify the demo data or verify that generation is reproducible. The committed outputs in [samples/output/](https://github.com/MsShawnP/data-hygiene-auditor/tree/main/samples/output/) can then be regenerated with the command shown in [See It In Action](#see-it-in-action).
+`generate_sample.py` recreates the deliberately-messy demo workbook at `samples/input/sample_messy_data.xlsx`. Run it if you want to modify the demo data or verify that generation is reproducible. The committed outputs in [samples/output/](https://github.com/lailarallc/data-hygiene-auditor/tree/main/samples/output/) can then be regenerated with the command shown in [See It In Action](#see-it-in-action).
 
 ```
 python generate_sample.py
@@ -317,11 +317,11 @@ python generate_sample.py
 - openpyxl >= 3.1
 - reportlab >= 4.0
 
-Maintainer release process: see [RELEASING.md](https://github.com/MsShawnP/data-hygiene-auditor/blob/main/RELEASING.md)
+Maintainer release process: see [RELEASING.md](https://github.com/lailarallc/data-hygiene-auditor/blob/main/RELEASING.md)
 
 ## License
 
-MIT — see [LICENSE](https://github.com/MsShawnP/data-hygiene-auditor/blob/main/LICENSE)
+MIT — see [LICENSE](https://github.com/lailarallc/data-hygiene-auditor/blob/main/LICENSE)
 
 ---
-Built by [Lailara LLC](https://lailarallc.com) — data hygiene and analytics consulting for specialty food brands scaling into national retail.
+Built by [Lailara LLC](https://lailarallc.com) — data hygiene and process hygiene.
