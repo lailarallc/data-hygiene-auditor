@@ -324,4 +324,4 @@ Maintainer release process: see [RELEASING.md](https://github.com/lailarallc/dat
 MIT — see [LICENSE](https://github.com/lailarallc/data-hygiene-auditor/blob/main/LICENSE)
 
 ---
-Built by [Lailara LLC](https://lailarallc.com) — data hygiene and process hygiene.
+Built by [Lailara LLC](https://lailarallc.com): data and process hygiene for data operations, AI auditing and training, and business intelligence.
