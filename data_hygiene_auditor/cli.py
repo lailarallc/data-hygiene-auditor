@@ -91,30 +91,43 @@ def _report_basenames(input_paths):
     other in the shared output directory, so those inputs are named from
     their path relative to the inputs' common folder plus the extension
     (``a_data_csv``). A numeric suffix settles any collision left after that.
+    Names are compared case-insensitively, because Windows and macOS file
+    systems treat ``Data_audit_report.html`` and ``data_audit_report.html``
+    as one file.
     """
     from collections import Counter
 
     stems = [Path(p).stem for p in input_paths]
-    stem_counts = Counter(stems)
+    stem_counts = Counter(s.casefold() for s in stems)
     if len(stem_counts) == len(stems):
         return stems
 
-    common = os.path.commonpath([os.path.abspath(p) for p in input_paths])
+    abs_paths = [os.path.abspath(p) for p in input_paths]
+    try:
+        common = os.path.commonpath(abs_paths)
+    except ValueError:  # inputs on different Windows drives
+        common = None
     names = []
-    for path, stem in zip(input_paths, stems):
-        if stem_counts[stem] == 1:
+    for path, abs_path, stem in zip(input_paths, abs_paths, stems):
+        if stem_counts[stem.casefold()] == 1:
             names.append(stem)
             continue
-        abs_path = os.path.abspath(path)
-        rel = Path(os.path.relpath(abs_path, common)) if common != abs_path else Path(Path(path).name)
+        if common is None or common == abs_path:
+            rel = Path(Path(path).name)
+        else:
+            rel = Path(os.path.relpath(abs_path, common))
         parts = list(rel.with_suffix('').parts)
         names.append('_'.join(parts + [rel.suffix.lstrip('.').lower()]))
 
-    seen: dict = {}
+    taken: set = set()
     unique = []
     for name in names:
-        seen[name] = seen.get(name, 0) + 1
-        unique.append(name if seen[name] == 1 else f"{name}_{seen[name]}")
+        candidate, n = name, 1
+        while candidate.casefold() in taken:
+            n += 1
+            candidate = f"{name}_{n}"
+        taken.add(candidate.casefold())
+        unique.append(candidate)
     return unique
 
 

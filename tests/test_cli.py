@@ -185,6 +185,17 @@ class TestReportBasenames:
         names = _report_basenames([str(tmp_path / "data.csv"), str(tmp_path / "data.xlsx"), str(tmp_path / "o.csv")])
         assert names == ["data_csv", "data_xlsx", "o"]
 
+    def test_stems_differing_only_in_case_are_disambiguated(self, tmp_path):
+        names = _report_basenames([str(tmp_path / "east" / "Data.csv"), str(tmp_path / "west" / "data.csv")])
+        assert names == ["east_Data_csv", "west_data_csv"]
+
+    def test_numeric_suffix_never_reuses_a_taken_name(self, tmp_path):
+        # The same file twice has no distinguishing path, so it gets a suffix
+        # that must not collide with any other generated name.
+        f = str(tmp_path / "x.csv")
+        names = _report_basenames([f, f, str(tmp_path / "y.csv")])
+        assert len({n.casefold() for n in names}) == 3
+
     def test_directory_run_writes_one_report_set_per_file(self, tmp_path, monkeypatch):
         src = tmp_path / "in"
         for sub in ("east", "west"):
