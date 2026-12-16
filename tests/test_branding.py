@@ -124,10 +124,9 @@ class TestPaletteModule:
     # chips and 1 filter button with it. pdf.py:127 and excel.py:68 already use
     # the right convention: a Red-95 surface with Red-18 text.
     #
-    # Replaced with the assertion the audit asked for. It is strict-xfail, so
-    # the suite stays green now and fails the moment the fills are ported,
-    # forcing the marker off.
-    # Tracked in PLAN.md -- "Red-42 used as a background fill".
+    # Replaced with the assertion the audit asked for. It was strict-xfail
+    # until 2026-12-16, when the HTML fills were ported to Red-95 / Red-18;
+    # it now runs as a normal test.
 
     def test_severity_aliases_are_the_documented_palette_steps(self):
         # Not a tautology: these compare against the literal hexes, so a change
@@ -135,10 +134,6 @@ class TestPaletteModule:
         assert P.SEV_MEDIUM == '#ee8a2a'   # Singapore-55
         assert P.SEV_LOW == '#158f75'      # Hong Kong-35
 
-    @pytest.mark.xfail(
-        strict=True,
-        reason="html.py:246,356 fill severity badges with Red-42, which is ink-only",
-    )
     def test_red_42_is_never_a_background_fill_in_the_generated_css(self):
         results = _audit_results()
         with tempfile.TemporaryDirectory() as tmpdir:
