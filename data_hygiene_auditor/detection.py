@@ -200,7 +200,12 @@ def analyze_nulls(series):
 def analyze_mixed_formats(series, field_type):
     """Detect inconsistent formatting within a field."""
     str_vals = series.dropna().astype(str).str.strip()
-    non_null = str_vals[str_vals != '']
+    # Placeholders (N/A, TBD, ...) are reported by analyze_placeholders, not
+    # as a non-standard date/phone/currency format.
+    non_null = str_vals[
+        (str_vals != '')
+        & ~str_vals.str.match(PLACEHOLDER_RE.pattern, case=False, na=False)
+    ]
     if len(non_null) == 0:
         return None
 

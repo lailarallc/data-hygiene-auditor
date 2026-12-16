@@ -171,6 +171,10 @@ class TestAnalyzeMixedFormats:
         series = pd.Series([None, None, None])
         assert analyze_mixed_formats(series, "date") is None
 
+    def test_placeholders_are_not_a_nonstandard_format(self):
+        series = pd.Series(["(555) 123-4567"] * 6 + ["N/A", "N/A", "TBD", "NULL"])
+        assert analyze_mixed_formats(series, "phone") is None
+
     def test_nonstandard_samples_captured(self):
         series = pd.Series(["2023-01-01", "2023-02-15", "not-a-date"])
         result = analyze_mixed_formats(series, "date")
