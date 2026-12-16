@@ -180,3 +180,31 @@ class TestPaletteModule:
             val = getattr(P, attr)
             if isinstance(val, str) and val.startswith('#'):
                 assert hex_pattern.match(val), f"{attr} = {val!r} is not valid hex"
+
+
+class TestFontPackaging:
+    def test_every_report_font_is_declared_as_package_data(self):
+        """pip installs only declared package-data; an undeclared font makes
+        the HTML report silently fall back to system fonts."""
+        tomllib = pytest.importorskip("tomllib")
+        from fnmatch import fnmatch
+
+        root = Path(__file__).parent.parent
+        pkg = root / "data_hygiene_auditor"
+        config = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+        package_data = config["tool"]["setuptools"]["package-data"]
+        font_files = [
+            p for p in (pkg / "reporting").rglob("*")
+            if p.suffix in {".woff2", ".woff", ".ttf"}
+        ]
+        assert font_files
+        for font in font_files:
+            covered = False
+            for package, patterns in package_data.items():
+                pkg_dir = root.joinpath(*package.split("."))
+                if pkg_dir not in font.parents:
+                    continue
+                rel = font.relative_to(pkg_dir).as_posix()
+                if any(fnmatch(rel, pat) for pat in patterns):
+                    covered = True
+            assert covered, f"{font.relative_to(root)} is not in package-data"
