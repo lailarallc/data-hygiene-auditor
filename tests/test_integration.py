@@ -46,13 +46,13 @@ class TestIntegration:
 
     def test_full_audit_matches_readme_snapshot(self):
         # Golden snapshot mirroring the figures quoted in README.md
-        # ("69 issues — 23 High, 22 Medium, 24 Low"). This is EXPECTED to
+        # ("67 issues — 21 High, 22 Medium, 24 Low"). This is EXPECTED to
         # churn when detection thresholds change; when it does, update both
         # this assertion and the README together so the docs never drift.
         results = run_audit(str(SAMPLE_PATH))
         total, severity_totals = self._tally(results)
-        assert total == 69
-        assert severity_totals["High"] == 23
+        assert total == 67
+        assert severity_totals["High"] == 21
         assert severity_totals["Medium"] == 22
         assert severity_totals["Low"] == 24
 

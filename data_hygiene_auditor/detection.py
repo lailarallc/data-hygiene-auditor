@@ -270,7 +270,12 @@ def analyze_wrong_purpose(series, col_name, field_type):
             })
 
     if field_type == 'currency':
-        text_mask = non_null.str.match(r'^[a-zA-Z]', na=False)
+        # Placeholders (N/A, TBD, ...) are reported by analyze_placeholders;
+        # skip them here as the email check does, so one cell is not
+        # reported twice.
+        text_mask = non_null.str.match(r'^[a-zA-Z]', na=False) & ~non_null.str.match(
+            PLACEHOLDER_RE.pattern, case=False, na=False,
+        )
         for idx in non_null[text_mask].index:
             findings.append({
                 'issue': 'Text in currency field',

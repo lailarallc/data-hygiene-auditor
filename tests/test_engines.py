@@ -25,6 +25,12 @@ class TestAnalyzeWrongPurpose:
         findings = analyze_wrong_purpose(series, "Amount", "currency")
         assert any(f["issue"] == "Text in currency field" for f in findings)
 
+    def test_placeholder_in_currency_field_is_not_also_text(self):
+        series = pd.Series(["$100.00", "N/A", "TBD", "five thousand"])
+        findings = analyze_wrong_purpose(series, "Amount", "currency")
+        examples = [f["example"] for f in findings if f["issue"] == "Text in currency field"]
+        assert examples == ["five thousand"]
+
     def test_invalid_email(self):
         series = pd.Series(["alice@example.com", "not-an-email", "bob@test.com"])
         findings = analyze_wrong_purpose(series, "Email", "email")
