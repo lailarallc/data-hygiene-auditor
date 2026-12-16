@@ -6,6 +6,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- `N/A`, `NA`, `NULL`, `None`, `null` and similar strings are no longer turned
+  into nulls on load (pandas default `na_values`), so the placeholder detector
+  now reports them. Only truly empty cells count as missing.
+- A placeholder in a currency column (`N/A`, `TBD`) is no longer also reported
+  as High "Text in currency field".
+- Directory and glob runs no longer overwrite the reports of two inputs that
+  share a file stem (`east/data.csv`, `west/data.csv`, or `data.csv` +
+  `data.xlsx`); colliding inputs get path-based report names.
+- The woff2 report fonts are now included in the wheel, so pip-installed HTML
+  reports embed the brand fonts.
+- Rules, schema and baseline JSON files are read as UTF-8 on every platform.
+- The HTML report no longer uses Red-42 as a background fill (High badges,
+  High-band sheet chips, the High filter button, worst-band completeness bars).
+
+### Changed
+- Regenerated `samples/output/`: the messy sample now reports 67 issues
+  (21 High, 22 Medium, 24 Low), the realistic sample 12 (score 66).
+
 ## [1.3.1] - 2026-12-09
 
 ### Fixed

@@ -16,7 +16,7 @@ The three artifacts produced by a single audit run, all from the same input file
 - **`sample_messy_data_audit_findings.xlsx`** — One row per issue. Frozen header, auto-filter, severity color-coding. Built for the person who has to actually do the cleanup.
 - **`sample_messy_data_audit_report.pdf`** — Same substance as the HTML, formatted for email attachments and formal deliverables.
 
-The run that produced these files reported **59 issues** — 23 High, 20 Medium, 16 Low.
+The run that produced these files reported **67 issues** — 21 High, 22 Medium, 24 Low.
 
 ### `output/screenshots/`
 
