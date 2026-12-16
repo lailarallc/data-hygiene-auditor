@@ -326,16 +326,19 @@ def load_sheets(input_path):
     into NaN before detection runs, hiding exactly the placeholder values
     this tool exists to report.
     """
-    na_opts = {'keep_default_na': False, 'na_values': ['']}
     ext = Path(input_path).suffix.lower()
     if ext in ('.csv', '.tsv'):
         sep = '\t' if ext == '.tsv' else ','
-        df = pd.read_csv(input_path, dtype=str, sep=sep, **na_opts)
+        df = pd.read_csv(
+            input_path, dtype=str, sep=sep, keep_default_na=False, na_values=[''],
+        )
         return {Path(input_path).stem: df}
     else:
         xls = pd.ExcelFile(input_path)
         return {
-            name: pd.read_excel(xls, sheet_name=name, dtype=str, **na_opts)
+            name: pd.read_excel(
+                xls, sheet_name=name, dtype=str, keep_default_na=False, na_values=[''],
+            )
             for name in xls.sheet_names
         }
 
