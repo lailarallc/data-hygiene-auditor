@@ -274,6 +274,13 @@ class TestEvaluateRuleMissing:
         assert result is not None
         assert result['detail']['actual'] > 10
 
+    def test_max_missing_pct_counts_no_value_placeholders(self):
+        rule = Rule("R", "d", "High", "max_missing_pct", 10)
+        series = pd.Series(["NULL", "N/A", "None", "a"])
+        result = evaluate_rule(rule, series, "Field")
+        assert result is not None
+        assert result['detail']['actual'] == 75.0
+
     def test_max_missing_pct_within(self):
         rule = Rule("R", "d", "Low", "max_missing_pct", 50)
         series = pd.Series(["a", "b", "c", None])

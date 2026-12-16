@@ -121,6 +121,15 @@ class TestAnalyzeNulls:
         assert result["whitespace_only"] == 1
         assert result["total_missing"] == 3
 
+    def test_no_value_placeholders_count_as_missing(self):
+        # load_sheets keeps N/A, NULL, None as text; completeness must still
+        # count them, as it did when pandas turned them into NaN.
+        series = pd.Series(["a", "N/A", "NULL", " None ", "TBD", None])
+        result = analyze_nulls(series)
+        assert result["placeholder_count"] == 3
+        assert result["total_missing"] == 4
+        assert result["missing_pct"] == 66.7
+
     def test_empty_series(self):
         series = pd.Series([], dtype=object)
         result = analyze_nulls(series)
