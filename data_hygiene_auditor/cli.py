@@ -82,6 +82,42 @@ def _resolve_inputs(input_arg):
     )
 
 
+def _report_basenames(input_paths):
+    """Return one report basename per input path, unique within the run.
+
+    Each file normally gets its stem (``data.csv`` -> ``data``). When two
+    inputs share a stem -- ``a/data.csv`` and ``b/data.csv``, or
+    ``data.csv`` and ``data.xlsx`` -- their reports would overwrite each
+    other in the shared output directory, so those inputs are named from
+    their path relative to the inputs' common folder plus the extension
+    (``a_data_csv``). A numeric suffix settles any collision left after that.
+    """
+    from collections import Counter
+
+    stems = [Path(p).stem for p in input_paths]
+    stem_counts = Counter(stems)
+    if len(stem_counts) == len(stems):
+        return stems
+
+    common = os.path.commonpath([os.path.abspath(p) for p in input_paths])
+    names = []
+    for path, stem in zip(input_paths, stems):
+        if stem_counts[stem] == 1:
+            names.append(stem)
+            continue
+        abs_path = os.path.abspath(path)
+        rel = Path(os.path.relpath(abs_path, common)) if common != abs_path else Path(Path(path).name)
+        parts = list(rel.with_suffix('').parts)
+        names.append('_'.join(parts + [rel.suffix.lstrip('.').lower()]))
+
+    seen: dict = {}
+    unique = []
+    for name in names:
+        seen[name] = seen.get(name, 0) + 1
+        unique.append(name if seen[name] == 1 else f"{name}_{seen[name]}")
+    return unique
+
+
 _SEVERITY_TO_SARIF = {
     'High': 'error',
     'Medium': 'warning',
@@ -377,8 +413,7 @@ Outputs three files:
                 f"  (score: {_c(str(score), score_color)})"
             )
 
-    for results in all_results:
-        basename = Path(results['input_file']).stem
+    for results, basename in zip(all_results, _report_basenames(input_files)):
         html_path = os.path.join(
             args.output, f"{basename}_audit_report.html",
         )

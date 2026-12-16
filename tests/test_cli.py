@@ -13,6 +13,7 @@ from audit import run_audit
 from data_hygiene_auditor.cli import (
     _export_remediation_csv,
     _generate_sarif,
+    _report_basenames,
     _resolve_inputs,
     main,
 )
@@ -168,3 +169,29 @@ class TestMain:
         with pytest.raises(SystemExit) as exc:
             main()
         assert exc.value.code == 1
+
+
+class TestReportBasenames:
+    def test_unique_stems_are_unchanged(self):
+        assert _report_basenames(["x/a.csv", "y/b.xlsx"]) == ["a", "b"]
+
+    def test_same_name_in_two_folders_gets_distinct_names(self, tmp_path):
+        a = tmp_path / "east" / "data.csv"
+        b = tmp_path / "west" / "data.csv"
+        names = _report_basenames([str(a), str(b)])
+        assert names == ["east_data_csv", "west_data_csv"]
+
+    def test_same_stem_different_extension(self, tmp_path):
+        names = _report_basenames([str(tmp_path / "data.csv"), str(tmp_path / "data.xlsx"), str(tmp_path / "o.csv")])
+        assert names == ["data_csv", "data_xlsx", "o"]
+
+    def test_directory_run_writes_one_report_set_per_file(self, tmp_path, monkeypatch):
+        src = tmp_path / "in"
+        for sub in ("east", "west"):
+            (src / sub).mkdir(parents=True)
+            (src / sub / "data.csv").write_text(f"Name,Region\nA,{sub}\nB,{sub}\n", encoding="utf-8")
+        out = tmp_path / "out"
+        monkeypatch.setattr(sys, "argv", ["data-hygiene-audit", "--input", str(src), "--output", str(out), "--quiet"])
+        main()
+        html = sorted(p.name for p in out.glob("*_audit_report.html"))
+        assert html == ["east_data_csv_audit_report.html", "west_data_csv_audit_report.html"]
