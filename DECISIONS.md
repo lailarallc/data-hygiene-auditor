@@ -2,6 +2,63 @@
 
 Durable choices with rationale. Most recent on top.
 
+### 2026-12-16 — Placeholder words load as text, count as missing, are reported once
+
+- **Why:** pandas' default `na_values` turned `N/A`, `NA`, `NULL`, `None`,
+  `n/a`, `null` into NaN, so the README-advertised placeholder detector never
+  fired on a real file. Letting them through exposed every other detector to
+  them; code review found double reports in mixed formats, currency and
+  completeness gates going quiet.
+- **Scope (every surface that sees cell values):**
+  - `core.load_sheets` (CSV, TSV, every xlsx sheet): `keep_default_na=False`,
+    `na_values=_NA_SENTINELS` (pandas' list minus those six words). Machine
+    sentinels `nan`, `#N/A`, `<NA>`, `1.#IND` family stay NaN.
+  - `detection.analyze_nulls` and `rules.evaluate_rule` (`max_missing_pct`):
+    the six words count as missing (`placeholder_count`); schema
+    `max_missing_pct` reads `analyze_nulls`, so it follows.
+  - `detection.analyze_placeholders` is the only detector that reports
+    `PLACEHOLDER_RE` matches. `analyze_mixed_formats`, `analyze_wrong_purpose`
+    (name, currency, email, id, categorical) and the `_compute_profile`
+    numeric-range ratio (currency, id) all drop them first.
+- **Do not:** add a detector or profile statistic that reads cell values
+  without deciding, in that function, whether `PLACEHOLDER_RE` matches are
+  dropped; do not put a string in both `MISSING_PLACEHOLDERS` and
+  `_NA_SENTINELS` (it would be NaN before any detector sees it).
+- **Safe default taken for the owner:** none needed; this restores advertised
+  behaviour. Sample figures moved 59 -> 67 issues (messy), 11 -> 12 (realistic,
+  score 67 -> 66); README updated with them.
+
+### 2026-12-16 — Report names: stem when unique, path-based on collision
+
+- **Why:** directory/glob runs wrote `<stem>_audit_report.*`, so
+  `east/data.csv` and `west/data.csv` overwrote each other silently.
+- **Scope:** `cli._report_basenames` for HTML, xlsx, PDF and `--json` output.
+  Stems compare casefolded (NTFS/APFS are case-insensitive); colliding inputs
+  are named from the path relative to the inputs' common folder plus the
+  extension; a numeric suffix never reuses a taken name. Single-file runs keep
+  the plain stem. Not covered: `core.run_multi_audit` keys its result dict by
+  basename (library API) — logged in PLAN Out of scope.
+
+### 2026-12-16 — HTML report: Red-42 is ink only
+
+- **Why:** design system rule (Red-42 is text and 1px rules, never a fill);
+  pinned by a strict-xfail test since 2026-07-28.
+- **Scope:** High severity badge, High-band sheet chip, active High filter
+  button use Red-95 surface + Red-18 (`palette.RED_18`, `#7a0906`) text, the
+  convention `pdf.py` and `excel.py` already used. The completeness bar is a
+  data mark, so its worst band uses Tokyo-40, the negative pole of the DS
+  divergent palette (my call; no DS rule names a bar colour). Red-42 stays as
+  text, 1px/3px borders and the score-ring stroke.
+
+### 2026-12-16 — Safe defaults taken for the owner (/improve batch)
+
+- No PyPI release, version bump, push or merge: publishing is the owner's call.
+- Per-file `overall_score` weighting left as is (unweighted mean of sheets);
+  changing it moves published scores.
+- No branch deleted: `origin/claude/priceless-dewdney-03ea4c`,
+  `origin/claude/youthful-vaughan-3f51e1`, `origin/sync-pc-commits` are
+  unmerged and left alone.
+
 ### 2026-12-09 — Tag releases by SHA on origin/main, never on local HEAD after a pull
 
 - **Why:** Local checkouts here diverge (parallel sessions, other machines).

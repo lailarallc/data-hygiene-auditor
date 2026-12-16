@@ -12,8 +12,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   now reports them. They still count as missing for completeness
   (`null_analysis.placeholder_count`, schema and rule `max_missing_pct`).
   Machine sentinels (`nan`, `#N/A`, `<NA>`) still load as empty.
-- Placeholders are no longer counted as a non-standard date, phone or
-  currency format.
+- Placeholders are reported once, by the placeholder detector: not also as a
+  non-standard date/phone/currency format, a wrong-purpose finding (name,
+  currency, email, id, categorical), or a reason to drop a column's numeric
+  profile range.
 - A placeholder in a currency column (`N/A`, `TBD`) is no longer also reported
   as High "Text in currency field".
 - Directory and glob runs no longer overwrite the reports of two inputs that

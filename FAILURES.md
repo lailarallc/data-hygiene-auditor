@@ -2,6 +2,29 @@
 
 What didn't work and why, so we don't repeat it. Most recent on top.
 
+## 2026-12-16 — First NA-loading fix was scoped to the repro
+
+**Tags:** detection, review
+
+`keep_default_na=False, na_values=['']` made `N/A` reach the placeholder
+detector (the audit's repro) and every test passed. Code review then found
+four side effects on the surfaces beside it: completeness gates stopped
+counting `NULL` columns as missing, machine sentinels (`nan`, `#N/A`) stopped
+being missing at all, placeholders were double-reported by the mixed-format
+check, and the currency-only dedup left id/name branches and profile ranges
+exposed. Fixed in four follow-up commits; the scope is now enumerated in
+DECISIONS 2026-12-16. Lesson: a loader change touches every consumer of the
+values; list them before calling it done.
+
+## 2026-12-16 — `**dict` kwargs into pandas broke mypy
+
+**Tags:** tooling
+
+Passing `keep_default_na`/`na_values` to `read_csv`/`read_excel` through a
+`**na_opts` dict passed pytest and ruff but failed mypy (pandas-stubs can't
+match an overload). Caught before push by running the full CI trio; fixed by
+passing them as keywords (f02a91c).
+
 ## 2026-12-09 — "checkout main, pull, tag" release runbook on a diverged checkout
 
 **Tags:** release, git
