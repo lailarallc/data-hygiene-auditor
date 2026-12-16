@@ -318,26 +318,37 @@ def count_issues(results):
     return result
 
 
+# pandas' default NA strings minus the human-typed placeholder words
+# (N/A, NA, NULL, None, n/a, null), which detection.PLACEHOLDER_RE reports.
+# These are what tools write for "no value": pandas' own 'nan', Excel's
+# '#N/A' error text, '<NA>' from nullable dtypes. They stay missing.
+_NA_SENTINELS = [
+    '', '#N/A', '#N/A N/A', '#NA', '-1.#IND', '-1.#QNAN', '-NaN', '-nan',
+    '1.#IND', '1.#QNAN', '<NA>', 'NaN', 'nan',
+]
+
+
 def load_sheets(input_path):
     """Load tabular data as a dict of {sheet_name: DataFrame}.
 
-    Only truly empty cells become NaN. pandas' default ``na_values`` would
-    turn ``N/A``, ``NA``, ``NULL``, ``None``, ``null`` and similar strings
-    into NaN before detection runs, hiding exactly the placeholder values
-    this tool exists to report.
+    pandas' default ``na_values`` would turn ``N/A``, ``NA``, ``NULL``,
+    ``None``, ``null`` into NaN before detection runs, hiding exactly the
+    placeholder values this tool exists to report. Only empty cells and the
+    machine sentinels in ``_NA_SENTINELS`` (``nan``, ``#N/A``, ``<NA>`` ...)
+    become NaN; the word placeholders reach the placeholder detector.
     """
     ext = Path(input_path).suffix.lower()
     if ext in ('.csv', '.tsv'):
         sep = '\t' if ext == '.tsv' else ','
         df = pd.read_csv(
-            input_path, dtype=str, sep=sep, keep_default_na=False, na_values=[''],
+            input_path, dtype=str, sep=sep, keep_default_na=False, na_values=_NA_SENTINELS,
         )
         return {Path(input_path).stem: df}
     else:
         xls = pd.ExcelFile(input_path)
         return {
             name: pd.read_excel(
-                xls, sheet_name=name, dtype=str, keep_default_na=False, na_values=[''],
+                xls, sheet_name=name, dtype=str, keep_default_na=False, na_values=_NA_SENTINELS,
             )
             for name in xls.sheet_names
         }

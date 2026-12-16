@@ -145,6 +145,13 @@ class TestCSVSupport:
         assert xdf["status"].isna().tolist() == [False, True, False]
         assert xdf.loc[0, "status"] == "N/A"
 
+    def test_machine_na_sentinels_still_load_as_missing(self, tmp_path):
+        """nan, #N/A, <NA> are tool output for 'no value', not placeholders."""
+        csv_path = tmp_path / "sentinels.csv"
+        csv_path.write_text("id,amt\n1,nan\n2,#N/A\n3,<NA>\n4,NaN\n5,10\n", encoding="utf-8")
+        df = load_sheets(str(csv_path))["sentinels"]
+        assert df["amt"].isna().tolist() == [True, True, True, True, False]
+
     def test_na_placeholder_is_reported_from_a_real_file(self, tmp_path):
         csv_path = tmp_path / "flood.csv"
         csv_path.write_text("Name,Status\nA,N/A\nB,N/A\nC,ok\nD,N/A\n", encoding="utf-8")
