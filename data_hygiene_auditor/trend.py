@@ -5,7 +5,7 @@ import json
 
 def load_baseline(path):
     """Load a previous audit result from a JSON file."""
-    with open(path) as f:
+    with open(path, encoding='utf-8') as f:
         return json.load(f)
 
 

@@ -17,7 +17,7 @@ def load_schema(path):
     Top-level "columns" apply to all sheets. Per-sheet overrides go under
     "sheets": {"SheetName": {"columns": {...}}}.
     """
-    with open(path) as f:
+    with open(path, encoding='utf-8') as f:
         raw = json.load(f)
 
     schema: dict = {'columns': {}, 'sheets': {}}

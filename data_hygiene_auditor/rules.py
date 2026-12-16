@@ -58,7 +58,7 @@ def load_rules(path: str) -> List[Rule]:
     if not path_obj.exists():
         raise FileNotFoundError(f"Rules file not found: {path}")
 
-    with open(path) as f:
+    with open(path, encoding='utf-8') as f:
         try:
             raw = json.load(f)
         except json.JSONDecodeError as e:

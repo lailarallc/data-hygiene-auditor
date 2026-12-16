@@ -442,20 +442,20 @@ Outputs three files:
             json_path = os.path.join(
                 args.output, f"{basename}_audit_results.json",
             )
-            with open(json_path, 'w') as f:
+            with open(json_path, 'w', encoding='utf-8') as f:
                 json.dump(results, f, indent=2, default=str)
             _log(f"    {_c('JSON', '32')}  -> {json_path}")
 
     if args.generate_schema and all_results:
         from .schema import generate_schema
         schema_data = generate_schema(all_results[0])
-        with open(args.generate_schema, 'w') as f:
+        with open(args.generate_schema, 'w', encoding='utf-8') as f:
             json.dump(schema_data, f, indent=2)
         _log(f"    {_c('Schema', '32')} -> {args.generate_schema}")
 
     if args.sarif:
         sarif_data = _generate_sarif(all_results, input_files)
-        with open(args.sarif, 'w') as f:
+        with open(args.sarif, 'w', encoding='utf-8') as f:
             json.dump(sarif_data, f, indent=2)
         _log(f"    {_c('SARIF', '32')}  -> {args.sarif}")
 
