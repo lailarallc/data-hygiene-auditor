@@ -10,6 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 from .detection import (
+    PLACEHOLDER_RE,
     analyze_fuzzy_duplicates,
     analyze_mixed_formats,
     analyze_nulls,
@@ -684,6 +685,9 @@ def _compute_profile(series, field_type):
     uniqueness_pct = round(cardinality / len(non_empty) * 100, 1) if len(non_empty) > 0 else 0.0
 
     lengths = non_empty.str.len()
+    # Numeric ranges judge real values only; placeholders (N/A, TBD) would
+    # otherwise push a mostly-numeric column under the 80% bar.
+    valued = non_empty[~non_empty.str.match(PLACEHOLDER_RE.pattern, case=False, na=False)]
     profile = {
         'cardinality': cardinality,
         'uniqueness_pct': uniqueness_pct,
@@ -696,23 +700,23 @@ def _compute_profile(series, field_type):
 
     if field_type == 'currency':
         numeric = pd.to_numeric(
-            non_empty.str.replace(r'[$,£€]', '', regex=True),
+            valued.str.replace(r'[$,£€]', '', regex=True),
             errors='coerce',
         ).dropna()
         # Only report a numeric range when a strong majority of values are
         # actually numeric; otherwise a single stray number produces a
         # meaningless "range 1027.0-1027.0".
-        if len(non_empty) > 0 and len(numeric) / len(non_empty) >= 0.80:
+        if len(valued) > 0 and len(numeric) / len(valued) >= 0.80:
             profile['min_value'] = round(float(numeric.min()), 2)
             profile['max_value'] = round(float(numeric.max()), 2)
             profile['mean_value'] = round(float(numeric.mean()), 2)
             profile['median_value'] = round(float(numeric.median()), 2)
 
     elif field_type == 'id':
-        numeric = pd.to_numeric(non_empty, errors='coerce').dropna()
+        numeric = pd.to_numeric(valued, errors='coerce').dropna()
         # ID columns are frequently coded (CUST-001); only emit a numeric
         # range when the column is overwhelmingly bare numbers.
-        if len(non_empty) > 0 and len(numeric) / len(non_empty) >= 0.80:
+        if len(valued) > 0 and len(numeric) / len(valued) >= 0.80:
             profile['min_value'] = round(float(numeric.min()), 2)
             profile['max_value'] = round(float(numeric.max()), 2)
             profile['mean_value'] = round(float(numeric.mean()), 2)

@@ -420,6 +420,15 @@ class TestColumnProfiling:
         assert profile['non_empty_values'] == 4
         assert profile['total_values'] == 5
 
+    def test_profile_currency_range_ignores_placeholders(self):
+        import pandas as pd
+
+        from data_hygiene_auditor.core import _compute_profile
+        series = pd.Series(["$10.00", "$20.00", "$30.00", "N/A", "N/A", "TBD"])
+        profile = _compute_profile(series, "currency")
+        assert profile['min_value'] == 10.0
+        assert profile['max_value'] == 30.0
+
     def test_profile_uniqueness(self):
         import pandas as pd
 

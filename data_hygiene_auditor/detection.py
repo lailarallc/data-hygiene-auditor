@@ -265,7 +265,13 @@ def analyze_wrong_purpose(series, col_name, field_type):
     """Detect fields being used for the wrong purpose."""
     findings: list[dict] = []
     str_vals = series.dropna().astype(str).str.strip()
-    non_null = str_vals[str_vals != '']
+    # Placeholders (N/A, TBD, 000, ...) are reported by analyze_placeholders
+    # alone; no wrong-purpose branch (name, currency, email, id, categorical)
+    # sees them, so one cell is never reported twice.
+    non_null = str_vals[
+        (str_vals != '')
+        & ~str_vals.str.match(PLACEHOLDER_RE.pattern, case=False, na=False)
+    ]
     if len(non_null) == 0:
         return findings
 
@@ -289,12 +295,7 @@ def analyze_wrong_purpose(series, col_name, field_type):
             })
 
     if field_type == 'currency':
-        # Placeholders (N/A, TBD, ...) are reported by analyze_placeholders;
-        # skip them here as the email check does, so one cell is not
-        # reported twice.
-        text_mask = non_null.str.match(r'^[a-zA-Z]', na=False) & ~non_null.str.match(
-            PLACEHOLDER_RE.pattern, case=False, na=False,
-        )
+        text_mask = non_null.str.match(r'^[a-zA-Z]', na=False)
         for idx in non_null[text_mask].index:
             findings.append({
                 'issue': 'Text in currency field',
@@ -303,11 +304,7 @@ def analyze_wrong_purpose(series, col_name, field_type):
             })
 
     if field_type == 'email':
-        email_ok = non_null.str.match(EMAIL_RE.pattern, na=False)
-        placeholder_ok = non_null.str.match(
-            PLACEHOLDER_RE.pattern, case=False, na=False,
-        )
-        invalid_mask = ~email_ok & ~placeholder_ok
+        invalid_mask = ~non_null.str.match(EMAIL_RE.pattern, na=False)
         for idx in non_null[invalid_mask].index:
             findings.append({
                 'issue': 'Invalid email format',
