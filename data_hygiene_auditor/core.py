@@ -319,16 +319,23 @@ def count_issues(results):
 
 
 def load_sheets(input_path):
-    """Load tabular data as a dict of {sheet_name: DataFrame}."""
+    """Load tabular data as a dict of {sheet_name: DataFrame}.
+
+    Only truly empty cells become NaN. pandas' default ``na_values`` would
+    turn ``N/A``, ``NA``, ``NULL``, ``None``, ``null`` and similar strings
+    into NaN before detection runs, hiding exactly the placeholder values
+    this tool exists to report.
+    """
+    na_opts = {'keep_default_na': False, 'na_values': ['']}
     ext = Path(input_path).suffix.lower()
     if ext in ('.csv', '.tsv'):
         sep = '\t' if ext == '.tsv' else ','
-        df = pd.read_csv(input_path, dtype=str, sep=sep)
+        df = pd.read_csv(input_path, dtype=str, sep=sep, **na_opts)
         return {Path(input_path).stem: df}
     else:
         xls = pd.ExcelFile(input_path)
         return {
-            name: pd.read_excel(xls, sheet_name=name, dtype=str)
+            name: pd.read_excel(xls, sheet_name=name, dtype=str, **na_opts)
             for name in xls.sheet_names
         }
 
