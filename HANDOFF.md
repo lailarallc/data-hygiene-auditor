@@ -81,3 +81,15 @@ defect. No production logic changed. 262 passed, 1 xfailed.
 **State:** `main` on `5a49fb4`, tree clean, ahead of `origin/main` by 1 unpushed commit. Branches `audit-fixes-2026-07` (ahead of remote by 1) and `claude/recursing-saha-feebe6` left untouched. CI green. The physical folder `.claude/worktrees/recursing-saha-feebe6` self-cleans when this session closes (Windows file lock while session runs inside it).
 
 **Next:** Push `main` to origin (1 commit not backed up). Decide fate of `audit-fixes-2026-07` and `claude/recursing-saha-feebe6` — merge, keep, or delete.
+
+## 2026-12-18 11:32
+
+**What changed:** Placeholder detection fix merged: messy sample reports 67 issues (was 59), realistic sample 12 (was 11).
+
+**Why:** Owner accepted the new counts 2026-12-18 (NEEDS-YOU #135).
+
+**State:** Merged only. PyPI still serves 1.3.1; no version bump or tag.
+
+**Next:** Owner decides on a 1.4.0 release.
+
+---
