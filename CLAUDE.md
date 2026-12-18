@@ -1,3 +1,25 @@
+# Data Hygiene Auditor
+
+A linter for tabular data: reads Excel/CSV/TSV, detects mixed formats,
+wrong-purpose fields, placeholder floods, nulls and phantom/fuzzy duplicates,
+and writes an HTML report, an Excel findings file and a PDF. Published on PyPI
+as `data-hygiene-auditor` (console script `data-hygiene-audit`).
+
+## Stack
+
+- Python >= 3.9; pandas, openpyxl, reportlab (see `pyproject.toml`).
+- Dev: pytest, ruff, mypy, pandas-stubs. CI (`.github/workflows/ci.yml`) runs
+  `ruff check .`, `mypy data_hygiene_auditor/`, `pytest -v`.
+- Releases: tag `vX.Y.Z` by SHA on origin/main triggers `publish.yml`
+  (see DECISIONS 2026-12-09).
+
+## Layout
+
+- `data_hygiene_auditor/core.py` loads files and orchestrates; `detection.py`
+  holds the detectors; `reporting/` renders HTML/Excel/PDF; `cli.py` is the CLI.
+- `samples/` holds committed showcase inputs and outputs; regenerate outputs
+  with `scripts/regenerate_samples.sh` and update README figures with them.
+- Git hooks live in `scripts/git-hooks` (`core.hooksPath`); pre-commit runs gitleaks.
 
 ## Serif display sizes — documented deviation
 

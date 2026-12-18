@@ -33,11 +33,14 @@ _OVERALL_DESC = {
     'significant': 'This dataset has serious quality problems.',
     'critical': 'This dataset has serious quality problems.',
 }
+# (background, text) per band. Red-42 is ink only, never a fill, so the
+# High-band chip uses the Red-95 surface with Red-18 text (as pdf.py and
+# excel.py already do).
 _SHEET_COLORS = {
-    'clean': 'var(--low)',
-    'attention': 'var(--medium)',
-    'significant': 'var(--high)',
-    'critical': 'var(--high)',
+    'clean': ('var(--low)', '#fff'),
+    'attention': ('var(--medium)', '#fff'),
+    'significant': ('var(--red-95)', 'var(--red-18)'),
+    'critical': ('var(--red-95)', 'var(--red-18)'),
 }
 
 
@@ -128,6 +131,7 @@ def generate_html(results: dict[str, Any], output_path: str) -> str:
     --sg-55: {P.SINGAPORE_55};
     --sg-95: {P.SINGAPORE_95};
     --red-95: {P.RED_95};
+    --red-18: {P.RED_18};
     --high: {P.SEV_HIGH};
     --medium: {P.SEV_MEDIUM};
     --low: {P.SEV_LOW};
@@ -252,7 +256,7 @@ h3 {{
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }}
-.severity-badge.High {{ background: var(--high); color: #fff; }}
+.severity-badge.High {{ background: var(--red-95); color: var(--red-18); }}
 .severity-badge.Medium {{ background: var(--medium); color: #fff; }}
 .severity-badge.Low {{ background: var(--low); color: #fff; }}
 .why-box {{
@@ -367,7 +371,7 @@ h3 {{
 }}
 .filter-btn:hover {{ border-color: var(--chicago); color: var(--chicago); }}
 .filter-btn.active {{ background: var(--chicago); color: #fff; border-color: var(--chicago); }}
-.filter-btn.active-high {{ background: var(--high); border-color: var(--high); color: #fff; }}
+.filter-btn.active-high {{ background: var(--red-95); border-color: var(--high); color: var(--red-18); }}
 .filter-btn.active-medium {{ background: var(--medium); border-color: var(--medium); color: #fff; }}
 .filter-btn.active-low {{ background: var(--low); border-color: var(--low); color: #fff; }}
 .search-box {{
@@ -613,13 +617,13 @@ h3 {{
 
     for sheet_name, sheet_data in results['sheets'].items():
         ss = sheet_data.get('health_score', 100)
-        ss_color = _SHEET_COLORS[score_band(ss)]
+        ss_bg, ss_fg = _SHEET_COLORS[score_band(ss)]
         sid = _h(sheet_name.replace(' ', '-').lower())
         parts.append(f"""
 <div class="sheet-section" id="sheet-{sid}">
 <h2 class="sheet-toggle" onclick="toggleSheet(this)">Sheet: {_h(sheet_name)}
-    <span class="sheet-score" style="background:{ss_color};\
-color:#fff">{ss}/100</span></h2>
+    <span class="sheet-score" style="background:{ss_bg};\
+color:{ss_fg}">{ss}/100</span></h2>
 <div class="sheet-body">
 <p style="color:var(--text-muted);margin-bottom:1rem;">
 {sheet_data['row_count']} rows &times; {sheet_data['col_count']} columns</p>
@@ -634,7 +638,10 @@ color:#fff">{ss}/100</span></h2>
             elif null['missing_pct'] < 30:
                 null_color = 'var(--medium)'
             else:
-                null_color = 'var(--high)'
+                # Data bar, not a status fill: Red-42 is ink only, so the
+                # worst band uses Tokyo-40, the DS divergent palette's
+                # negative pole (Hong Kong positive -> Tokyo negative).
+                null_color = 'var(--tokyo-40)'
 
             # Sort to a fixed High>Medium>Low order before emitting: a bare
             # set iterates in hash order, so the same input produced different

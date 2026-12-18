@@ -46,15 +46,15 @@ class TestIntegration:
 
     def test_full_audit_matches_readme_snapshot(self):
         # Golden snapshot mirroring the figures quoted in README.md
-        # ("59 issues — 23 High, 20 Medium, 16 Low"). This is EXPECTED to
+        # ("67 issues — 21 High, 22 Medium, 24 Low"). This is EXPECTED to
         # churn when detection thresholds change; when it does, update both
         # this assertion and the README together so the docs never drift.
         results = run_audit(str(SAMPLE_PATH))
         total, severity_totals = self._tally(results)
-        assert total == 59
-        assert severity_totals["High"] == 23
-        assert severity_totals["Medium"] == 20
-        assert severity_totals["Low"] == 16
+        assert total == 67
+        assert severity_totals["High"] == 21
+        assert severity_totals["Medium"] == 22
+        assert severity_totals["Low"] == 24
 
     def test_both_sheets_present(self):
         results = run_audit(str(SAMPLE_PATH))
@@ -123,6 +123,43 @@ class TestCSVSupport:
             assert "Name" in df.columns
         finally:
             os.unlink(f.name)
+
+    def test_placeholder_strings_survive_loading(self, tmp_path):
+        """N/A, NA, NULL, None, null stay as text; only empty cells are NaN."""
+        csv_path = tmp_path / "placeholders.csv"
+        csv_path.write_text("id,status\n1,N/A\n2,NULL\n3,None\n4,\n5,NA\n6,null\n", encoding="utf-8")
+        df = load_sheets(str(csv_path))["placeholders"]
+        assert df["status"].tolist()[:3] == ["N/A", "NULL", "None"]
+        assert df["status"].isna().tolist() == [False, False, False, True, False, False]
+
+        import openpyxl
+        xlsx_path = tmp_path / "placeholders.xlsx"
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "S"
+        ws.append(["id", "status"])
+        for row in ([1, "N/A"], [2, None], [3, "NULL"]):
+            ws.append(row)
+        wb.save(xlsx_path)
+        xdf = load_sheets(str(xlsx_path))["S"]
+        assert xdf["status"].isna().tolist() == [False, True, False]
+        assert xdf.loc[0, "status"] == "N/A"
+
+    def test_machine_na_sentinels_still_load_as_missing(self, tmp_path):
+        """nan, #N/A, <NA> are tool output for 'no value', not placeholders."""
+        csv_path = tmp_path / "sentinels.csv"
+        csv_path.write_text("id,amt\n1,nan\n2,#N/A\n3,<NA>\n4,NaN\n5,10\n", encoding="utf-8")
+        df = load_sheets(str(csv_path))["sentinels"]
+        assert df["amt"].isna().tolist() == [True, True, True, True, False]
+
+    def test_na_placeholder_is_reported_from_a_real_file(self, tmp_path):
+        csv_path = tmp_path / "flood.csv"
+        csv_path.write_text("Name,Status\nA,N/A\nB,N/A\nC,ok\nD,N/A\n", encoding="utf-8")
+        results = run_audit(str(csv_path))
+        issues = results["sheets"]["flood"]["fields"]["Status"]["issues"]
+        hits = [i for i in issues if i["type"] == "placeholder_value"]
+        assert hits and hits[0]["detail"]["value"] == "N/A"
+        assert hits[0]["detail"]["count"] == 3
 
     def test_csv_audit_produces_findings(self):
         with tempfile.NamedTemporaryFile(suffix=".csv", mode="w", delete=False, newline="") as f:
@@ -382,6 +419,15 @@ class TestColumnProfiling:
         assert profile['cardinality'] == 3
         assert profile['non_empty_values'] == 4
         assert profile['total_values'] == 5
+
+    def test_profile_currency_range_ignores_placeholders(self):
+        import pandas as pd
+
+        from data_hygiene_auditor.core import _compute_profile
+        series = pd.Series(["$10.00", "$20.00", "$30.00", "N/A", "N/A", "TBD"])
+        profile = _compute_profile(series, "currency")
+        assert profile['min_value'] == 10.0
+        assert profile['max_value'] == 30.0
 
     def test_profile_uniqueness(self):
         import pandas as pd

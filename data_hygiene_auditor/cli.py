@@ -82,6 +82,55 @@ def _resolve_inputs(input_arg):
     )
 
 
+def _report_basenames(input_paths):
+    """Return one report basename per input path, unique within the run.
+
+    Each file normally gets its stem (``data.csv`` -> ``data``). When two
+    inputs share a stem -- ``a/data.csv`` and ``b/data.csv``, or
+    ``data.csv`` and ``data.xlsx`` -- their reports would overwrite each
+    other in the shared output directory, so those inputs are named from
+    their path relative to the inputs' common folder plus the extension
+    (``a_data_csv``). A numeric suffix settles any collision left after that.
+    Names are compared case-insensitively, because Windows and macOS file
+    systems treat ``Data_audit_report.html`` and ``data_audit_report.html``
+    as one file.
+    """
+    from collections import Counter
+
+    stems = [Path(p).stem for p in input_paths]
+    stem_counts = Counter(s.casefold() for s in stems)
+    if len(stem_counts) == len(stems):
+        return stems
+
+    abs_paths = [os.path.abspath(p) for p in input_paths]
+    try:
+        common = os.path.commonpath(abs_paths)
+    except ValueError:  # inputs on different Windows drives
+        common = None
+    names = []
+    for path, abs_path, stem in zip(input_paths, abs_paths, stems):
+        if stem_counts[stem.casefold()] == 1:
+            names.append(stem)
+            continue
+        if common is None or common == abs_path:
+            rel = Path(Path(path).name)
+        else:
+            rel = Path(os.path.relpath(abs_path, common))
+        parts = list(rel.with_suffix('').parts)
+        names.append('_'.join(parts + [rel.suffix.lstrip('.').lower()]))
+
+    taken: set = set()
+    unique = []
+    for name in names:
+        candidate, n = name, 1
+        while candidate.casefold() in taken:
+            n += 1
+            candidate = f"{name}_{n}"
+        taken.add(candidate.casefold())
+        unique.append(candidate)
+    return unique
+
+
 _SEVERITY_TO_SARIF = {
     'High': 'error',
     'Medium': 'warning',
@@ -377,8 +426,7 @@ Outputs three files:
                 f"  (score: {_c(str(score), score_color)})"
             )
 
-    for results in all_results:
-        basename = Path(results['input_file']).stem
+    for results, basename in zip(all_results, _report_basenames(input_files)):
         html_path = os.path.join(
             args.output, f"{basename}_audit_report.html",
         )
@@ -407,20 +455,20 @@ Outputs three files:
             json_path = os.path.join(
                 args.output, f"{basename}_audit_results.json",
             )
-            with open(json_path, 'w') as f:
+            with open(json_path, 'w', encoding='utf-8') as f:
                 json.dump(results, f, indent=2, default=str)
             _log(f"    {_c('JSON', '32')}  -> {json_path}")
 
     if args.generate_schema and all_results:
         from .schema import generate_schema
         schema_data = generate_schema(all_results[0])
-        with open(args.generate_schema, 'w') as f:
+        with open(args.generate_schema, 'w', encoding='utf-8') as f:
             json.dump(schema_data, f, indent=2)
         _log(f"    {_c('Schema', '32')} -> {args.generate_schema}")
 
     if args.sarif:
         sarif_data = _generate_sarif(all_results, input_files)
-        with open(args.sarif, 'w') as f:
+        with open(args.sarif, 'w', encoding='utf-8') as f:
             json.dump(sarif_data, f, indent=2)
         _log(f"    {_c('SARIF', '32')}  -> {args.sarif}")
 

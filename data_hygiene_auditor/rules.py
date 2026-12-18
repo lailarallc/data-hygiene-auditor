@@ -8,6 +8,8 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
+from .detection import count_missing_placeholders
+
 VALID_CONDITIONS = {
     'regex_match',
     'not_regex_match',
@@ -58,7 +60,7 @@ def load_rules(path: str) -> List[Rule]:
     if not path_obj.exists():
         raise FileNotFoundError(f"Rules file not found: {path}")
 
-    with open(path) as f:
+    with open(path, encoding='utf-8') as f:
         try:
             raw = json.load(f)
         except json.JSONDecodeError as e:
@@ -165,7 +167,7 @@ def evaluate_rule(rule: Rule, series: pd.Series, col_name: str) -> Optional[Dict
     total = len(series)
 
     if rule.condition == 'max_missing_pct':
-        missing = total - len(non_empty)
+        missing = total - len(non_empty) + count_missing_placeholders(non_empty)
         pct = (missing / total * 100) if total > 0 else 0
         if pct > rule.threshold:
             return {

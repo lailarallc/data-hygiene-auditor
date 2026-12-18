@@ -121,6 +121,15 @@ class TestAnalyzeNulls:
         assert result["whitespace_only"] == 1
         assert result["total_missing"] == 3
 
+    def test_no_value_placeholders_count_as_missing(self):
+        # load_sheets keeps N/A, NULL, None as text; completeness must still
+        # count them, as it did when pandas turned them into NaN.
+        series = pd.Series(["a", "N/A", "NULL", " None ", "TBD", None])
+        result = analyze_nulls(series)
+        assert result["placeholder_count"] == 3
+        assert result["total_missing"] == 4
+        assert result["missing_pct"] == 66.7
+
     def test_empty_series(self):
         series = pd.Series([], dtype=object)
         result = analyze_nulls(series)
@@ -161,6 +170,10 @@ class TestAnalyzeMixedFormats:
     def test_all_null_returns_none(self):
         series = pd.Series([None, None, None])
         assert analyze_mixed_formats(series, "date") is None
+
+    def test_placeholders_are_not_a_nonstandard_format(self):
+        series = pd.Series(["(555) 123-4567"] * 6 + ["N/A", "N/A", "TBD", "NULL"])
+        assert analyze_mixed_formats(series, "phone") is None
 
     def test_nonstandard_samples_captured(self):
         series = pd.Series(["2023-01-01", "2023-02-15", "not-a-date"])

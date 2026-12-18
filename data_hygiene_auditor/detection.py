@@ -18,6 +18,17 @@ PLACEHOLDER_PATTERNS = [
 ]
 PLACEHOLDER_RE = re.compile('|'.join(PLACEHOLDER_PATTERNS), re.IGNORECASE)
 
+# Placeholder words that mean "no value". load_sheets keeps them as text so
+# analyze_placeholders can report them, but they still count as missing for
+# completeness (null_analysis, schema and rule max_missing_pct), exactly as
+# they did when pandas turned them into NaN on load.
+MISSING_PLACEHOLDERS = frozenset({'N/A', 'NA', 'NULL', 'None', 'n/a', 'null'})
+
+
+def count_missing_placeholders(str_vals):
+    """Count values that are a "no value" placeholder word (after strip)."""
+    return int(str_vals.str.strip().isin(MISSING_PLACEHOLDERS).sum())
+
 DATE_PATTERNS = [
     (re.compile(r'^\d{4}-\d{2}-\d{2}$'), 'YYYY-MM-DD'),
     (re.compile(r'^\d{2}/\d{2}/\d{4}$'), 'MM/DD/YYYY'),
@@ -163,6 +174,7 @@ def analyze_nulls(series):
             'null_count': null_count,
             'blank_count': 0,
             'whitespace_only': 0,
+            'placeholder_count': 0,
             'total_missing': null_count,
             'missing_pct': round(null_count / total * 100, 1) if total > 0 else 0,
             'total_rows': total,
@@ -171,12 +183,14 @@ def analyze_nulls(series):
     blank_count = int((str_vals == '').sum())
     stripped = str_vals.str.strip()
     whitespace_only = int(((str_vals.str.len() > 0) & (stripped == '')).sum())
-    missing = null_count + blank_count + whitespace_only
+    placeholder_count = count_missing_placeholders(str_vals)
+    missing = null_count + blank_count + whitespace_only + placeholder_count
     pct = (missing / total * 100) if total > 0 else 0
     return {
         'null_count': null_count,
         'blank_count': blank_count,
         'whitespace_only': whitespace_only,
+        'placeholder_count': placeholder_count,
         'total_missing': int(missing),
         'missing_pct': round(pct, 1),
         'total_rows': total,
@@ -186,7 +200,12 @@ def analyze_nulls(series):
 def analyze_mixed_formats(series, field_type):
     """Detect inconsistent formatting within a field."""
     str_vals = series.dropna().astype(str).str.strip()
-    non_null = str_vals[str_vals != '']
+    # Placeholders (N/A, TBD, ...) are reported by analyze_placeholders, not
+    # as a non-standard date/phone/currency format.
+    non_null = str_vals[
+        (str_vals != '')
+        & ~str_vals.str.match(PLACEHOLDER_RE.pattern, case=False, na=False)
+    ]
     if len(non_null) == 0:
         return None
 
@@ -246,7 +265,13 @@ def analyze_wrong_purpose(series, col_name, field_type):
     """Detect fields being used for the wrong purpose."""
     findings: list[dict] = []
     str_vals = series.dropna().astype(str).str.strip()
-    non_null = str_vals[str_vals != '']
+    # Placeholders (N/A, TBD, 000, ...) are reported by analyze_placeholders
+    # alone; no wrong-purpose branch (name, currency, email, id, categorical)
+    # sees them, so one cell is never reported twice.
+    non_null = str_vals[
+        (str_vals != '')
+        & ~str_vals.str.match(PLACEHOLDER_RE.pattern, case=False, na=False)
+    ]
     if len(non_null) == 0:
         return findings
 
@@ -279,11 +304,7 @@ def analyze_wrong_purpose(series, col_name, field_type):
             })
 
     if field_type == 'email':
-        email_ok = non_null.str.match(EMAIL_RE.pattern, na=False)
-        placeholder_ok = non_null.str.match(
-            PLACEHOLDER_RE.pattern, case=False, na=False,
-        )
-        invalid_mask = ~email_ok & ~placeholder_ok
+        invalid_mask = ~non_null.str.match(EMAIL_RE.pattern, na=False)
         for idx in non_null[invalid_mask].index:
             findings.append({
                 'issue': 'Invalid email format',

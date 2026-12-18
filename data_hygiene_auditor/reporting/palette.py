@@ -18,6 +18,9 @@ HONG_KONG_95 = '#e4f5f0'
 SINGAPORE_95 = '#fdeee0'
 RED_95 = '#fce8e7'
 
+# --- Shades ---
+RED_18 = '#7a0906'  # text on a Red-95 surface
+
 # --- London greyscale ---
 INK = '#0d0d0d'
 LONDON_20 = '#333333'

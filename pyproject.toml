@@ -42,6 +42,7 @@ include = ["data_hygiene_auditor*"]
 [tool.setuptools.package-data]
 data_hygiene_auditor = ["py.typed"]
 "data_hygiene_auditor.reporting.brand_fonts" = ["*.ttf", "*.txt"]
+"data_hygiene_auditor.reporting" = ["fonts/*.woff2"]
 
 [project.scripts]
 data-hygiene-audit = "data_hygiene_auditor.cli:main"

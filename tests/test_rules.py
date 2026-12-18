@@ -20,6 +20,20 @@ def tmp_rules_file(tmp_path):
 
 class TestLoadRules:
 
+    def test_reads_utf8_regardless_of_locale(self, tmp_path):
+        """A rules file saved as UTF-8 with a non-ASCII column pattern loads
+        the same on a Windows cp1252 locale as on Linux."""
+        path = tmp_path / "rules.json"
+        rule = {
+            "name": "Größe filled", "description": "Größe must be short",
+            "severity": "Low", "condition": "max_length", "threshold": 10,
+            "column_pattern": "größe",
+        }
+        path.write_text(json.dumps({"rules": [rule]}, ensure_ascii=False), encoding="utf-8")
+        rules = load_rules(str(path))
+        assert rules[0].name == "Größe filled"
+        assert rules[0].matches_column("Größe")
+
     def test_loads_valid_rules(self, tmp_rules_file):
         path = tmp_rules_file({
             "rules": [
@@ -259,6 +273,13 @@ class TestEvaluateRuleMissing:
         result = evaluate_rule(rule, series, "Field")
         assert result is not None
         assert result['detail']['actual'] > 10
+
+    def test_max_missing_pct_counts_no_value_placeholders(self):
+        rule = Rule("R", "d", "High", "max_missing_pct", 10)
+        series = pd.Series(["NULL", "N/A", "None", "a"])
+        result = evaluate_rule(rule, series, "Field")
+        assert result is not None
+        assert result['detail']['actual'] == 75.0
 
     def test_max_missing_pct_within(self):
         rule = Rule("R", "d", "Low", "max_missing_pct", 50)

@@ -52,7 +52,7 @@ A single run produces three files:
 
 ## See It In Action
 
-Real outputs from a real run are committed to this repo so you can preview them without installing anything. They were produced from the deliberately-messy demo file under [samples/](https://github.com/lailarallc/data-hygiene-auditor/tree/main/samples/) — a 30-row, 2-sheet workbook that exercises every detection category. The run reported **59 issues** (23 High, 20 Medium, 16 Low).
+Real outputs from a real run are committed to this repo so you can preview them without installing anything. They were produced from the deliberately-messy demo file under [samples/](https://github.com/lailarallc/data-hygiene-auditor/tree/main/samples/) — a 30-row, 2-sheet workbook that exercises every detection category. The run reported **67 issues** (21 High, 22 Medium, 24 Low).
 
 | File | Description |
 |------|-------------|
@@ -138,10 +138,10 @@ python audit.py --input samples/input/sample_realistic_data.xlsx --output ./repo
   Data Hygiene Auditor
   Auditing: samples/input/sample_realistic_data.xlsx
 
-  [1/1] Analyzed sheet: Members  (score: 67)
+  [1/1] Analyzed sheet: Members  (score: 66)
 
-  Health Score: 67/100
-  11 issues found  —  High: 5 | Medium: 5 | Low: 1
+  Health Score: 66/100
+  12 issues found  —  High: 5 | Medium: 6 | Low: 1
 ```
 
 **`sample_messy_data.xlsx` — a torture test.** Wrong-purpose fields, placeholder floods, numbers stored as text, three flavors of duplicate, missing-data rows. No real export looks this bad; it exists to exercise every detector at once.
@@ -158,10 +158,10 @@ python audit.py --input samples/input/sample_messy_data.xlsx --output ./reports
   [2/2] Analyzed sheet: Orders  (score: 65)
 
   Health Score: 42/100
-  59 issues found  —  High: 23 | Medium: 20 | Low: 16
+  67 issues found  —  High: 21 | Medium: 22 | Low: 24
 ```
 
-Two files, two verdicts: 67 for a roster that needs attention, 18 for the torture test's worst sheet (42 blended across its two sheets, 11 vs 59 issues). The score tracks severity — it doesn't flatten every imperfect file to the same failing number.
+Two files, two verdicts: 66 for a roster that needs attention, 18 for the torture test's worst sheet (42 blended across its two sheets, 12 vs 67 issues). The score tracks severity — it doesn't flatten every imperfect file to the same failing number.
 
 ## Use as a Library
 

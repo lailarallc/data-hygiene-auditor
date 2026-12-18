@@ -2,6 +2,32 @@
 
 Session-to-session continuity for data-hygiene-auditor. Most recent entry on top.
 
+## 2026-12-16 — /improve batch (subagent)
+
+**Branch:** `claude/improve-2026-12-16`, worktree
+`C:/Users/mssha/projects/published/data-hygiene-auditor-improve-2026-12-16`
+(from origin/main `26eb5b3`). Local commits only: not pushed, not merged.
+
+**Did:** fixed the 2026-09-23 audit's critical item (pandas `na_values`
+swallowed `N/A`/`NULL`/`None`) plus the code-review findings on that fix;
+shipped the woff2 fonts in the wheel; unique report names for same-stem
+inputs; UTF-8 JSON I/O; Red-42 fills out of the HTML report (strict xfail
+removed); regenerated samples (messy 67 issues, realistic 12); CLAUDE.md
+description. ce-code-review (8 reviewers) ran on the fixes; confirmed findings
+fixed. CI trio green: 286 passed (baseline 267 passed, 1 xfailed).
+
+**Needs you:**
+1. Release: the woff2 fix only reaches users in a new PyPI version.
+   Recommend 1.4.0 (issue counts change on files with N/A placeholders).
+2. Merge the branch (owner-gated in this batch).
+3. Per-file `overall_score` is an unweighted mean of sheets; multi-file is
+   row-weighted. Recommend row-weighting per file too (moves sample scores).
+4. Design system conflicts with itself: § Destructive button uses Red-42 as
+   a background, § Red says never a fill. Recommend Red-95/Red-18 or Red-30.
+
+**Next:** recapture `samples/output/screenshots/*.png` (still 1.3.1 figures
+and red fills); see PLAN.md Out of scope for the rest. Next /improve 2027-01-13.
+
 ## 2026-12-09 22:35
 
 **Started from:** `9373ed0 Release 1.3.1` already on origin/main (version bumped), untagged. Local `main` had diverged: 2 unpushed September commits, 3 remote commits behind.
@@ -55,3 +81,15 @@ defect. No production logic changed. 262 passed, 1 xfailed.
 **State:** `main` on `5a49fb4`, tree clean, ahead of `origin/main` by 1 unpushed commit. Branches `audit-fixes-2026-07` (ahead of remote by 1) and `claude/recursing-saha-feebe6` left untouched. CI green. The physical folder `.claude/worktrees/recursing-saha-feebe6` self-cleans when this session closes (Windows file lock while session runs inside it).
 
 **Next:** Push `main` to origin (1 commit not backed up). Decide fate of `audit-fixes-2026-07` and `claude/recursing-saha-feebe6` — merge, keep, or delete.
+
+## 2026-12-18 11:32
+
+**What changed:** Placeholder detection fix merged: messy sample reports 67 issues (was 59), realistic sample 12 (was 11).
+
+**Why:** Owner accepted the new counts 2026-12-18 (NEEDS-YOU #135).
+
+**State:** Merged only. PyPI still serves 1.3.1; no version bump or tag.
+
+**Next:** Owner decides on a 1.4.0 release.
+
+---

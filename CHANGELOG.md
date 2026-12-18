@@ -6,6 +6,38 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- `N/A`, `NA`, `NULL`, `None`, `null` and similar strings are no longer turned
+  into nulls on load (pandas default `na_values`), so the placeholder detector
+  now reports them. They still count as missing for completeness
+  (`null_analysis.placeholder_count`, schema and rule `max_missing_pct`).
+  Machine sentinels (`nan`, `#N/A`, `<NA>`) still load as empty.
+- Placeholders are reported once, by the placeholder detector: not also as a
+  non-standard date/phone/currency format, a wrong-purpose finding (name,
+  currency, email, id, categorical), or a reason to drop a column's numeric
+  profile range.
+- A placeholder in a currency column (`N/A`, `TBD`) is no longer also reported
+  as High "Text in currency field".
+- Directory and glob runs no longer overwrite the reports of two inputs that
+  share a file stem (`east/data.csv`, `west/data.csv`, or `data.csv` +
+  `data.xlsx`, or stems that differ only in case); colliding inputs get
+  path-based report names.
+- The woff2 report fonts are now included in the wheel, so pip-installed HTML
+  reports embed the brand fonts.
+- Rules, schema and baseline JSON files are read as UTF-8 on every platform.
+- The HTML report no longer uses Red-42 as a background fill (High badges,
+  High-band sheet chips, the High filter button, worst-band completeness bars).
+
+### Changed
+- Regenerated `samples/output/`: the messy sample now reports 67 issues
+  (21 High, 22 Medium, 24 Low), the realistic sample 12 (score 66).
+
+### Upgrade note
+- Issue counts and scores move on files that hold `N/A`-style placeholders
+  (each such column gains a placeholder finding). A `--baseline` JSON or a
+  `--generate-schema` file written by 1.3.1 will show that as a trend change
+  on unchanged data; regenerate baselines and schemas after upgrading.
+
 ## [1.3.1] - 2026-12-09
 
 ### Fixed
