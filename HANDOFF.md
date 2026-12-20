@@ -2,6 +2,18 @@
 
 Session-to-session continuity for data-hygiene-auditor. Most recent entry on top.
 
+## 2026-12-20 14:56
+
+**What changed:** 1.4.0 is on PyPI: a file's score now weights its sheets by rows (PR #19, tag v1.4.0).
+
+**Why:** Multi-file scores were already weighted by rows. Owner approved it as rulings item 4 (#135). This closes "Needs you" items 1 to 3 in the 2026-12-16 entry.
+
+**State:** Messy sample 30 (was 42), realistic 66, 287 tests pass. A clean install from PyPI gives the same 30 and 67 issues. README screenshots retaken.
+
+**Next:** Re-render the tool video on lailarallc.com, which still shows 42 and 59 issues.
+
+---
+
 ## 2026-12-16 — /improve batch (subagent)
 
 **Branch:** `claude/improve-2026-12-16`, worktree
