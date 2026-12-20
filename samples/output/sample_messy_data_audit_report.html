@@ -420,7 +420,7 @@ h3 {
 <body>
 
 <h1>Data Hygiene Audit Report</h1>
-<p class="subtitle">sample_messy_data.xlsx &mdash; 2026-08-05 00:00:00</p>
+<p class="subtitle">sample_messy_data.xlsx &mdash; 2026-12-20 00:00:00</p>
 
 <div class="score-hero">
     <div class="score-ring">
@@ -429,13 +429,13 @@ h3 {
                 fill="none" stroke="var(--card-border)" stroke-width="8"/>
             <circle cx="60" cy="60" r="52"
                 fill="none" stroke="var(--accent)" stroke-width="8"
-                stroke-dasharray="137.2 189.5"
+                stroke-dasharray="98.0 228.7"
                 stroke-linecap="round"/>
         </svg>
-        <div class="score-value" style="color:var(--accent)">42</div>
+        <div class="score-value" style="color:var(--accent)">30</div>
     </div>
     <div class="score-meta">
-        <div class="score-label">Significant Issues</div>
+        <div class="score-label">Critical</div>
         <div class="score-desc">This dataset has serious quality problems.</div>
         <div class="score-scale">Health score, 0&ndash;100 &mdash; 90+ clean &middot; 70&ndash;89 needs attention &middot; 40&ndash;69 significant issues &middot; below 40 critical</div>
     </div>
@@ -826,7 +826,7 @@ df[&quot;Status&quot;] = df[&quot;Status&quot;].replace(&quot;Test&quot;, np.nan
         <tr><th>OrderID</th><th>CustomerID</th><th>OrderDate</th><th>Amount</th><th>ShipDate</th><th>Status</th></tr>
 <tr><td>ORD-006</td><td>CUST-010</td><td>2023-01-01</td><td>$0.00</td><td>2023-01-01</td><td>Test</td></tr><tr><td>ORD-007</td><td>CUST-010</td><td>2023-01-01</td><td>$0.00</td><td>2023-01-01</td><td>Test</td></tr></table><div class="why-box"><strong>Why this matters:</strong> Exact duplicate rows are the clearest sign of a data quality issue — they can result from double-submissions, ETL failures, or missing unique constraints. Every duplicate inflates counts and distorts any metric built on this data.</div><div class="fix-block"><div class="fix-header"><span>Suggested Fix (drop_exact_duplicates)</span><button class="fix-copy" onclick="copyFix(this)">Copy</button></div><div class="fix-desc">Remove 2 exact duplicate rows (rows 7, 8)</div><pre class="fix-code">df = df.drop_duplicates(keep=&quot;first&quot;).reset_index(drop=True)</pre></div></div></div></div>
 <div class="footer">
-    Data Hygiene Audit &mdash; Generated 2026-08-05 00:00:00 &mdash; Lailara LLC
+    Data Hygiene Audit &mdash; Generated 2026-12-20 00:00:00 &mdash; Lailara LLC
 </div>
 
 <script>

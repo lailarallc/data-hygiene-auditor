@@ -29,7 +29,7 @@ A single run produces three reports tailored to three audiences: an **HTML repor
 
 **Completeness Baseline** — Every field receives a null/missing analysis with severity rating, including detection of whitespace-only values that look populated but carry no data.
 
-**Health Score** — Every sheet and the overall file receive a 0-100 hygiene score. 90+ is clean, 70-89 needs attention, 40-69 has significant issues, and below 40 is critical. The score appears in all three reports and on the CLI.
+**Health Score** — Every sheet and the overall file receive a 0-100 hygiene score; the file score weights each sheet by its rows. 90+ is clean, 70-89 needs attention, 40-69 has significant issues, and below 40 is critical. The score appears in all three reports and on the CLI.
 
 **Fix Suggestions** — Every finding includes a copyable pandas code snippet: date normalization scripts, phone reformatting, placeholder replacement, dedup strategies. The HTML report has one-click copy buttons; the Excel report adds a "Suggested Fix" column.
 
@@ -67,11 +67,11 @@ Real outputs from a real run are committed to this repo so you can preview them 
 
 ![Multiple stacked findings on a single column](https://raw.githubusercontent.com/lailarallc/data-hygiene-auditor/main/samples/output/screenshots/multiple_findings_one_column.png)
 
-*One column (`FirstName`) with multiple stacked issues at different severities. The yellow progress bar shows the missing-data rate (13.3%, with 1 whitespace-only value), and four findings are stacked underneath: a LOW high-missing-rate flag, a HIGH "code stuffed in name field" flag with a concrete example from row 16, a MEDIUM placeholder detection for "Test", and a LOW placeholder detection for "TBD".*
+*One column (`FirstName`) with multiple stacked issues at different severities. The orange progress bar shows the missing-data rate (13.3%, with 1 whitespace-only value), and five findings are stacked underneath: a LOW high-missing-rate flag, a HIGH "code stuffed in name field" flag with a concrete example from row 16, a MEDIUM placeholder detection for "Test", and LOW placeholder detections for "N/A" and "TBD".*
 
 ![Format distribution table on the Phone column](https://raw.githubusercontent.com/lailarallc/data-hygiene-auditor/main/samples/output/screenshots/format_distribution_table.png)
 
-*The `Phone` column finding showing a HIGH severity Mixed Phone Formats issue: 17 of 26 values deviate from the dominant format. The embedded table breaks down the actual format distribution found in the data, so a reader can see exactly which variants are present and how often. Below it, additional findings on the same column flag a placeholder ("TBD") and a suspicious repetition ("(555) 123-4567" appearing 3 times).*
+*The `Phone` column finding showing a HIGH severity Mixed Phone Formats issue: 16 of 25 values deviate from the dominant format. The embedded table breaks down the actual format distribution found in the data, so a reader can see exactly which variants are present and how often. Below it, additional findings on the same column flag two placeholders ("N/A" and "TBD") and a suspicious repetition ("(555) 123-4567" appearing 3 times).*
 
 To regenerate the outputs locally:
 
@@ -157,11 +157,11 @@ python audit.py --input samples/input/sample_messy_data.xlsx --output ./reports
   [1/2] Analyzed sheet: Customers  (score: 18)
   [2/2] Analyzed sheet: Orders  (score: 65)
 
-  Health Score: 42/100
+  Health Score: 30/100
   67 issues found  —  High: 21 | Medium: 22 | Low: 24
 ```
 
-Two files, two verdicts: 66 for a roster that needs attention, 18 for the torture test's worst sheet (42 blended across its two sheets, 12 vs 67 issues). The score tracks severity — it doesn't flatten every imperfect file to the same failing number.
+Two files, two verdicts: 66 for a roster that needs attention, 18 for the torture test's worst sheet (30 for the file, weighted by rows across its two sheets, 12 vs 67 issues). The score tracks severity — it doesn't flatten every imperfect file to the same failing number.
 
 ## Use as a Library
 

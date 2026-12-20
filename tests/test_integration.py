@@ -4,6 +4,8 @@ import os
 import tempfile
 from pathlib import Path
 
+import pandas as pd
+
 from audit import generate_excel, generate_html, generate_pdf, load_sheets, run_audit
 from data_hygiene_auditor.core import (
     _compute_health_score,
@@ -539,6 +541,27 @@ class TestCombineOverallScore:
     def test_single_file_equals_its_own_score(self):
         one = {'overall_score': 73, 'sheets': {'s': {'row_count': 5}}}
         assert combine_overall_score([one]) == 73
+
+
+class TestFileScoreIsRowWeighted:
+    def test_big_sheet_outweighs_small_sheet(self, tmp_path):
+        path = tmp_path / "two.xlsx"
+        clean = pd.DataFrame({
+            'Name': [f"Person{chr(65 + i % 26)}{i}" for i in range(90)],
+        })
+        messy = pd.DataFrame({'Name': ['Test', 'TBD', 'N/A', 'Test', 'TBD']})
+        with pd.ExcelWriter(path) as writer:
+            clean.to_excel(writer, sheet_name='Big', index=False)
+            messy.to_excel(writer, sheet_name='Small', index=False)
+        results = run_audit(str(path))
+        big, small = (results['sheets'][s] for s in ('Big', 'Small'))
+        assert big['health_score'] != small['health_score']
+        weighted = round(
+            (big['health_score'] * 90 + small['health_score'] * 5) / 95
+        )
+        mean = round((big['health_score'] + small['health_score']) / 2)
+        assert weighted != mean
+        assert results['overall_score'] == weighted
 
 
 class TestMultiAudit:

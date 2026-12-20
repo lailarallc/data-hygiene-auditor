@@ -3,7 +3,7 @@
 #
 # SOURCE_DATE_EPOCH pins the report generation timestamp (see DECISIONS.md,
 # 2026-08-07) so the .html and .pdf outputs are byte-identical run-to-run.
-# The value below is 2026-08-05 00:00:00 UTC — the 1.3.0 release date. Keep it
+# The value below is 2026-12-20 00:00:00 UTC — the 1.4.0 release date. Keep it
 # stable so anyone regenerating gets the same bytes; bump it only on a release.
 #
 # Note: the .xlsx findings file is content-reproducible but NOT byte-lockable —
@@ -11,7 +11,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-export SOURCE_DATE_EPOCH=1785888000  # 2026-08-05 00:00:00 UTC (1.3.0)
+export SOURCE_DATE_EPOCH=1797724800  # 2026-12-20 00:00:00 UTC (1.4.0)
 
 python audit.py -i samples/input/sample_messy_data.xlsx     -o samples/output/
 python audit.py -i samples/input/sample_realistic_data.xlsx -o samples/output/

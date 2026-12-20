@@ -6,6 +6,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-20
+
 ### Fixed
 - `N/A`, `NA`, `NULL`, `None`, `null` and similar strings are no longer turned
   into nulls on load (pandas default `na_values`), so the placeholder detector
@@ -29,10 +31,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   High-band sheet chips, the High filter button, worst-band completeness bars).
 
 ### Changed
+- A file's overall score now weights each sheet by its row count, the same way
+  scores across several files were already combined. It was a plain average, so
+  a 10-row sheet counted as much as a 10,000-row one. Single-sheet files do not
+  change. The messy sample moves from 42 to 30.
 - Regenerated `samples/output/`: the messy sample now reports 67 issues
-  (21 High, 22 Medium, 24 Low), the realistic sample 12 (score 66).
+  (21 High, 22 Medium, 24 Low; score 30), the realistic sample 12 (score 66).
 
 ### Upgrade note
+- Multi-sheet files can score higher or lower than in 1.3.1, so a `--fail-under`
+  check that passed may now fail (or the reverse). Review your threshold.
 - Issue counts and scores move on files that hold `N/A`-style placeholders
   (each such column gains a placeholder finding). A `--baseline` JSON or a
   `--generate-schema` file written by 1.3.1 will show that as a trend change
