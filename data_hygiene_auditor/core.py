@@ -542,8 +542,14 @@ def run_audit(input_path, fuzzy_threshold=0.85, schema_path=None, baseline_path=
         results['sheets'][sheet_name] = sheet_results
 
     if results['sheets']:
-        scores = [s['health_score'] for s in results['sheets'].values()]
-        results['overall_score'] = round(sum(scores) / len(scores))
+        # Weighted by rows, like combine_overall_score does across files, so
+        # a 10-row sheet does not count as much as a 10,000-row one.
+        results['overall_score'] = round(
+            sum(
+                s['health_score'] * s['row_count']
+                for s in results['sheets'].values()
+            ) / _sheet_row_total(results)
+        )
     else:
         # Nothing was audited (every sheet was empty). A perfect score here
         # would falsely read as "Clean", so flag it explicitly and mark the
