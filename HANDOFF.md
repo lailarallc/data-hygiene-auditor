@@ -105,3 +105,15 @@ defect. No production logic changed. 262 passed, 1 xfailed.
 **Next:** Owner decides on a 1.4.0 release.
 
 ---
+
+## 2026-12-21 12:30
+
+**What changed:** `permissions: contents: read` in every workflow that lacked it.
+
+**Why:** OPEN-ITEMS #75. The code scan asks each workflow to say how little access its token needs.
+
+**State:** Workflow files only; no app code or figure changed.
+
+**Next:** Nothing open from this change.
+
+---
