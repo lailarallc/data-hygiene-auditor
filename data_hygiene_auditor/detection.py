@@ -261,6 +261,63 @@ def analyze_mixed_formats(series, field_type):
     }
 
 
+def _dropped_leading_zeros(non_null):
+    """Flag codes that lost their leading zeros (``00123`` beside ``456``).
+
+    A spreadsheet that reads a code as a number drops its zeros. The sign is a
+    column whose codes share one length, some starting with 0, with a few
+    shorter ones. A ZIP column holding both 02134 and 90210 is correct, so a
+    code of the usual length is never flagged.
+    """
+    digits = non_null[non_null.str.match(r'^\d+$', na=False)]
+    padded = digits[digits.str.match(r'^0\d+$', na=False)]
+    if len(padded) == 0:
+        return []
+    width = Counter(digits.str.len()).most_common(1)[0][0]
+    full = padded[padded.str.len() == width]
+    short = digits[(digits.str.len() < width) & ~digits.str.startswith('0')]
+    if len(full) == 0 or len(short) == 0:
+        return []
+    return [{
+        'issue': 'Leading zeros dropped',
+        'example': f'{short.iloc[0]} beside {full.iloc[0]}',
+        'count': len(short),
+        'row': short.index[0],
+    }]
+
+
+# Below ten records a repeat says little. At 95% unique or less, the column is
+# more likely a reference to another table, where repeats are expected.
+_REPEATED_ID_MIN_ROWS = 10
+_REPEATED_ID_MIN_UNIQUE = 0.95
+
+
+def analyze_repeated_ids(df, col):
+    """Flag an ID that appears on more than one different record.
+
+    Rows that are identical in every column are left to
+    analyze_phantom_duplicates, so one repeated row is not reported twice.
+    """
+    vals = df.drop_duplicates()[col].dropna().astype(str).str.strip()
+    vals = vals[
+        (vals != '')
+        & ~vals.str.match(PLACEHOLDER_RE.pattern, case=False, na=False)
+    ]
+    repeated = vals[vals.duplicated(keep=False)]
+    if (
+        len(vals) < _REPEATED_ID_MIN_ROWS
+        or len(repeated) == 0
+        or vals.nunique() / len(vals) <= _REPEATED_ID_MIN_UNIQUE
+    ):
+        return []
+    return [{
+        'issue': 'Same ID on different records',
+        'example': repeated.iloc[0],
+        'count': int(repeated.nunique()),
+        'row': repeated.index[0],
+    }]
+
+
 def analyze_wrong_purpose(series, col_name, field_type):
     """Detect fields being used for the wrong purpose."""
     findings: list[dict] = []
@@ -340,6 +397,9 @@ def analyze_wrong_purpose(series, col_name, field_type):
                 'example': ' vs '.join(parts),
                 'row': None,
             })
+
+    if field_type in ('id', 'zipcode'):
+        findings.extend(_dropped_leading_zeros(non_null))
 
     if field_type == 'categorical':
         lower_vals = non_null.str.lower()

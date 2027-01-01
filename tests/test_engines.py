@@ -4,6 +4,7 @@ import pandas as pd
 from audit import (
     analyze_phantom_duplicates,
     analyze_placeholders,
+    analyze_repeated_ids,
     analyze_wrong_purpose,
     rate_severity,
 )
@@ -40,6 +41,22 @@ class TestAnalyzeWrongPurpose:
         series = pd.Series(["Alice", "000", "Bob"])
         findings = analyze_wrong_purpose(series, "FirstName", "name")
         assert findings == []
+
+    def test_dropped_leading_zeros(self):
+        series = pd.Series(["00123", "00456", "10789", "456", "00881"])
+        findings = analyze_wrong_purpose(series, "ItemCode", "id")
+        hits = [f for f in findings if f["issue"] == "Leading zeros dropped"]
+        assert [(h["example"], h["count"], h["row"]) for h in hits] == [
+            ("456 beside 00123", 1, 3),
+        ]
+
+    def test_zip_codes_of_one_length_have_not_lost_a_zero(self):
+        series = pd.Series(["02134", "90210", "30301", "07030"])
+        assert analyze_wrong_purpose(series, "ZipCode", "zipcode") == []
+
+    def test_codes_that_never_had_zeros_are_not_flagged(self):
+        series = pd.Series(["123", "4567", "89", "1011"])
+        assert analyze_wrong_purpose(series, "ItemCode", "id") == []
 
     def test_invalid_email(self):
         series = pd.Series(["alice@example.com", "not-an-email", "bob@test.com"])
@@ -188,3 +205,27 @@ class TestRateSeverity:
 
     def test_null_high_severity(self):
         assert rate_severity("null_analysis", {"missing_pct": 60}) == "High"
+
+
+class TestAnalyzeRepeatedIds:
+    @staticmethod
+    def _frame(ids):
+        return pd.DataFrame({
+            "OrderID": ids, "Amount": [str(n) for n in range(len(ids))],
+        })
+
+    def test_same_id_on_two_records(self):
+        ids = [f"ORD-{n:03d}" for n in range(30)] + ["ORD-007"]
+        findings = analyze_repeated_ids(self._frame(ids), "OrderID")
+        assert [(f["example"], f["count"], f["row"]) for f in findings] == [
+            ("ORD-007", 1, 7),
+        ]
+
+    def test_an_identical_row_is_left_to_the_duplicate_check(self):
+        df = self._frame([f"ORD-{n:03d}" for n in range(30)])
+        df = pd.concat([df, df.iloc[[7]]], ignore_index=True)
+        assert analyze_repeated_ids(df, "OrderID") == []
+
+    def test_a_reference_to_another_table_may_repeat(self):
+        ids = [f"CUST-{n % 20:03d}" for n in range(40)]
+        assert analyze_repeated_ids(self._frame(ids), "OrderID") == []

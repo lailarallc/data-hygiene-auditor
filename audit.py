@@ -19,6 +19,7 @@ from data_hygiene_auditor import (  # noqa: F401
     analyze_nulls,
     analyze_phantom_duplicates,
     analyze_placeholders,
+    analyze_repeated_ids,
     analyze_wrong_purpose,
     audit_file,
     generate_excel,
