@@ -155,6 +155,25 @@ def _fix_wrong_purpose(detail, col_name, field_type):
             'code': f'df[{c}] = df[{c}].astype(str).str.zfill({width})',
         }
 
+    if issue == 'Rows do not match the header':
+        lines = ', '.join(str(n) for n in detail.get('lines', []))
+        return {
+            'strategy': 'repair_uneven_rows',
+            'description': (
+                f'Fix {detail.get("count", 0)} row(s) in the source file,'
+                f' starting with line {lines}, then run the audit again'
+            ),
+            'code': (
+                'import csv\n'
+                'with open("your_file.csv", encoding="utf-8-sig", newline="") as fh:\n'
+                '    reader = csv.reader(fh)\n'
+                '    width = len(next(reader))\n'
+                '    for row in reader:\n'
+                '        if row and len(row) != width:\n'
+                '            print(reader.line_num, row)'
+            ),
+        }
+
     if issue == 'Same ID on different records':
         return {
             'strategy': 'review_repeated_ids',

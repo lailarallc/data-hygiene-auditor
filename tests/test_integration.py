@@ -589,3 +589,58 @@ class TestMultiAudit:
         # results — one definition, no drift between entry points.
         expected = combine_overall_score(list(result['files'].values()))
         assert result['overall_score'] == expected
+
+
+class TestUnevenRows:
+    @staticmethod
+    def _audit(tmp_path, text, name="vendors.csv"):
+        path = tmp_path / name
+        path.write_text(text, encoding="utf-8")
+        results = run_audit(str(path))
+        fields = results["sheets"]["vendors"]["fields"]
+        found = [
+            (col, issue) for col, field in fields.items() for issue in field["issues"]
+            if issue["detail"].get("issue") == "Rows do not match the header"
+        ]
+        return results, found
+
+    def test_long_and_short_rows_are_reported_once(self, tmp_path):
+        text = "vendor,city,terms\nAcme, Inc.,Ohio,Net 30\nBolt,Utah,Net 30\nCoil,Iowa\n"
+        results, found = self._audit(tmp_path, text)
+        assert results["sheets"]["vendors"]["row_count"] == 3
+        [(col, issue)] = found
+        assert (col, issue["severity"]) == ("terms", "High")
+        assert issue["detail"]["count"] == 2
+        assert issue["detail"]["lines"] == [2, 4]
+        assert issue["detail"]["example"] == (
+            "line 2 has 4 fields, the header has 3; left out: Net 30"
+        )
+        assert "line 2, 4" in issue["fix"]["description"]
+
+    def test_even_rows_and_quoted_commas_and_blank_lines_are_clean(self, tmp_path):
+        text = 'vendor,city\n"Acme, Inc.",Ohio\n\nBolt,Utah\n'
+        assert self._audit(tmp_path, text)[1] == []
+
+    def test_a_trailing_comma_does_not_shift_the_columns(self, tmp_path):
+        path = tmp_path / "vendors.csv"
+        path.write_text("vendor,city\nAcme,Ohio,\nBolt,Utah,\n", encoding="utf-8")
+        df = load_sheets(str(path))["vendors"]
+        assert df["vendor"].tolist() == ["Acme", "Bolt"]
+        assert df["city"].tolist() == ["Ohio", "Utah"]
+
+    def test_tab_separated_rows(self, tmp_path):
+        found = self._audit(tmp_path, "vendor\tcity\nAcme\n", "vendors.tsv")[1]
+        assert len(found) == 1
+
+    def test_every_report_shows_it(self, tmp_path):
+        results, _ = self._audit(tmp_path, "vendor,city\nAcme,Ohio,West\nBolt,Utah\n")
+        generate_html(results, str(tmp_path / "r.html"))
+        generate_excel(results, str(tmp_path / "r.xlsx"))
+        generate_pdf(results, str(tmp_path / "r.pdf"))
+        html = (tmp_path / "r.html").read_text(encoding="utf-8")
+        assert "Rows do not match the header" in html
+        assert "left out: West" in html
+        cells = pd.read_excel(tmp_path / "r.xlsx", sheet_name=None, header=None).values()
+        assert any(
+            "Rows do not match the header" in str(v) for frame in cells for v in frame.values.ravel()
+        )
