@@ -6,6 +6,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Two checks from datascope, which is being folded into this tool: codes that
+  lost their leading zeros, and IDs that appear on more than one different
+  record. Neither fires on the two sample files, so their issue counts and
+  scores stay at 67 and 30, and 12 and 66.
+
 ## [1.4.0] - 2026-12-20
 
 ### Fixed

@@ -21,6 +21,8 @@ A single run produces three reports tailored to three audiences: an **HTML repor
 
 **Misused Fields** — Flags data stored in the wrong column: reference codes in name fields, free text in currency columns, invalid email addresses, and mixed boolean representations (`Y/N` vs `1/0` vs `Active/Inactive` in the same field).
 
+**Broken IDs** — Finds codes that lost their leading zeros (`456` beside `00123`) and IDs that appear on more than one different record. ZIP codes of the usual length are left alone.
+
 **Placeholder Floods** — Detects test values (`Test`, `N/A`, `TBD`, `000-000-0000`) that persisted into production, as well as suspiciously repeated values that may indicate defaults that were never updated.
 
 **Phantom Duplicates** — Finds records that appear different on the surface due to casing, whitespace, or punctuation but represent the same entity after normalization. ID columns are automatically excluded from matching, so two records with different surrogate keys but identical content are still caught.

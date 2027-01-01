@@ -46,6 +46,13 @@ class TestIntegration:
         assert severity_totals["Medium"] > 0
         assert severity_totals["Low"] > 0
 
+    def test_sample_counts_and_scores_match_the_readme(self):
+        # Both verdicts the README prints: 67 issues at 30, and 12 at 66.
+        realistic = SAMPLE_PATH.with_name("sample_realistic_data.xlsx")
+        for path, issues, score in ((SAMPLE_PATH, 67, 30), (realistic, 12, 66)):
+            results = run_audit(str(path))
+            assert (count_issues(results)["total"], results["overall_score"]) == (issues, score)
+
     def test_full_audit_matches_readme_snapshot(self):
         # Golden snapshot mirroring the figures quoted in README.md
         # ("67 issues — 21 High, 22 Medium, 24 Low"). This is EXPECTED to

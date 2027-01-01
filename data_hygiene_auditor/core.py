@@ -16,6 +16,7 @@ from .detection import (
     analyze_nulls,
     analyze_phantom_duplicates,
     analyze_placeholders,
+    analyze_repeated_ids,
     analyze_wrong_purpose,
     infer_field_type,
     rate_severity,
@@ -66,6 +67,15 @@ WHY_IT_MATTERS = {
     'mixed_format_id': (
         "Inconsistent ID formats break joins, lookups, and deduplication — a key stored as "
         "\"CUST-001\" won't match \"1027\", so related records silently fail to link."
+    ),
+    'dropped_zeros': (
+        "A code that lost its leading zeros no longer matches the same code anywhere else. "
+        "\"456\" will not join to \"00456\", so the records behind it drop out of reports without "
+        "an error. It usually happens when a spreadsheet reads a code as a number."
+    ),
+    'repeated_id': (
+        "An ID should point to one record. When two different records share one, a lookup returns "
+        "whichever comes first, and joining on the ID counts the related rows twice."
     ),
     'wrong_purpose': (
         "When a field is used for something other than its intended purpose — like storing reference "
@@ -398,6 +408,8 @@ def run_audit(input_path, fuzzy_threshold=0.85, schema_path=None, baseline_path=
             null_info = analyze_nulls(df[col])
             mixed = analyze_mixed_formats(df[col], field_type)
             wrong = analyze_wrong_purpose(df[col], col, field_type)
+            if field_type == 'id':
+                wrong.extend(analyze_repeated_ids(df, col))
             placeholders = analyze_placeholders(df[col], col)
 
             field_findings = {
@@ -438,11 +450,11 @@ def run_audit(input_path, fuzzy_threshold=0.85, schema_path=None, baseline_path=
                 field_findings['issues'].append(issue)
 
             for w in wrong:
-                why_key = (
-                    'mixed_format_id'
-                    if w.get('issue') == 'Mixed ID formats'
-                    else 'wrong_purpose'
-                )
+                why_key = {
+                    'Mixed ID formats': 'mixed_format_id',
+                    'Leading zeros dropped': 'dropped_zeros',
+                    'Same ID on different records': 'repeated_id',
+                }.get(str(w.get('issue')), 'wrong_purpose')
                 issue = {
                     'type': 'wrong_purpose',
                     'severity': rate_severity('wrong_purpose', w),

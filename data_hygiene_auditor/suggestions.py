@@ -144,6 +144,28 @@ def _fix_wrong_purpose(detail, col_name, field_type):
             ),
         }
 
+    if issue == 'Leading zeros dropped':
+        width = len(str(example).split(' beside ')[-1])
+        return {
+            'strategy': 'restore_leading_zeros',
+            'description': (
+                f'Pad the codes in "{col_name}" back to {width} digits,'
+                ' after checking them against the source system'
+            ),
+            'code': f'df[{c}] = df[{c}].astype(str).str.zfill({width})',
+        }
+
+    if issue == 'Same ID on different records':
+        return {
+            'strategy': 'review_repeated_ids',
+            'description': (
+                f'List the records that share an ID in "{col_name}"'
+            ),
+            'code': (
+                f'df[df[{c}].duplicated(keep=False)].sort_values({c})'
+            ),
+        }
+
     if 'text in currency' in issue.lower():
         return {
             'strategy': 'flag_non_numeric',
