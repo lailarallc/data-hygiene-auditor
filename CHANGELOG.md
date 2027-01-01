@@ -6,11 +6,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2027-01-01
+
 ### Added
-- Two checks from datascope, which is being folded into this tool: codes that
-  lost their leading zeros, and IDs that appear on more than one different
-  record. Neither fires on the two sample files, so their issue counts and
+- Three checks from datascope, which is being folded into this tool: codes that
+  lost their leading zeros, IDs that appear on more than one different record,
+  and CSV rows with more or fewer fields than the header. None fires on the two sample files, so their issue counts and
   scores stay at 67 and 30, and 12 and 66.
+
+### Fixed
+- A CSV row with too many fields no longer stops the audit with a parser error,
+  and a trailing comma on every row no longer shifts the columns.
 
 ## [1.4.0] - 2026-12-20
 

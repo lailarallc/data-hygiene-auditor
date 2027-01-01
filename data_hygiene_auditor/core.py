@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import os
 from collections import Counter
 from datetime import datetime, timezone
@@ -76,6 +78,11 @@ WHY_IT_MATTERS = {
     'repeated_id': (
         "An ID should point to one record. When two different records share one, a lookup returns "
         "whichever comes first, and joining on the ID counts the related rows twice."
+    ),
+    'uneven_rows': (
+        "A row with an extra or missing comma no longer lines up with its column names. Some tools "
+        "stop at it, and others cut it or fill it with blanks without saying so. Values after the "
+        "stray comma can sit one column over from where they belong."
     ),
     'wrong_purpose': (
         "When a field is used for something other than its intended purpose — like storing reference "
@@ -339,6 +346,49 @@ _NA_SENTINELS = [
 ]
 
 
+def _fit_uneven_rows(input_path, sep):
+    """Find CSV rows with more or fewer fields than the header.
+
+    Returns ``(source, finding)``. When every row matches the header, source is
+    the path itself and finding is None. Otherwise source is the same table
+    with long rows cut and short rows padded, so one stray comma neither stops
+    the audit nor shifts a column, and finding says which lines were changed.
+    """
+    with open(input_path, encoding='utf-8-sig', newline='') as fh:
+        reader = csv.reader(fh, delimiter=sep)
+        try:
+            width = len(next(reader, []))
+            uneven = [
+                (reader.line_num, len(row), row[width:])
+                for row in reader if row and len(row) != width
+            ]
+        except csv.Error:
+            return input_path, None
+    if not uneven:
+        return input_path, None
+
+    fitted = io.StringIO(newline='')
+    writer = csv.writer(fitted, delimiter=sep)
+    with open(input_path, encoding='utf-8-sig', newline='') as fh:
+        for row in csv.reader(fh, delimiter=sep):
+            if row:
+                writer.writerow((row + [''] * (width - len(row)))[:width])
+    fitted.seek(0)
+
+    line, fields, cut = uneven[0]
+    example = f'line {line} has {fields} fields, the header has {width}'
+    left_out = [value.strip() for value in cut if value.strip()]
+    if left_out:
+        example += f'; left out: {", ".join(left_out)}'
+    return fitted, {
+        'issue': 'Rows do not match the header',
+        'example': example,
+        'count': len(uneven),
+        'lines': [item[0] for item in uneven[:5]],
+        'row': None,
+    }
+
+
 def load_sheets(input_path):
     """Load tabular data as a dict of {sheet_name: DataFrame}.
 
@@ -351,9 +401,12 @@ def load_sheets(input_path):
     ext = Path(input_path).suffix.lower()
     if ext in ('.csv', '.tsv'):
         sep = '\t' if ext == '.tsv' else ','
+        source, uneven = _fit_uneven_rows(input_path, sep)
         df = pd.read_csv(
-            input_path, dtype=str, sep=sep, keep_default_na=False, na_values=_NA_SENTINELS,
+            source, dtype=str, sep=sep, keep_default_na=False, na_values=_NA_SENTINELS,
         )
+        if uneven:
+            df.attrs['uneven_rows'] = uneven
         return {Path(input_path).stem: df}
     else:
         xls = pd.ExcelFile(input_path)
@@ -410,6 +463,9 @@ def run_audit(input_path, fuzzy_threshold=0.85, schema_path=None, baseline_path=
             wrong = analyze_wrong_purpose(df[col], col, field_type)
             if field_type == 'id':
                 wrong.extend(analyze_repeated_ids(df, col))
+            # Rows are cut or padded at their end, so the last column carries it.
+            if col == df.columns[-1] and 'uneven_rows' in df.attrs:
+                wrong.append(df.attrs['uneven_rows'])
             placeholders = analyze_placeholders(df[col], col)
 
             field_findings = {
@@ -454,6 +510,7 @@ def run_audit(input_path, fuzzy_threshold=0.85, schema_path=None, baseline_path=
                     'Mixed ID formats': 'mixed_format_id',
                     'Leading zeros dropped': 'dropped_zeros',
                     'Same ID on different records': 'repeated_id',
+                    'Rows do not match the header': 'uneven_rows',
                 }.get(str(w.get('issue')), 'wrong_purpose')
                 issue = {
                     'type': 'wrong_purpose',
