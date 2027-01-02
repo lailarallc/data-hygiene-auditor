@@ -33,3 +33,9 @@ jobs:
 
       - name: Run tests
         run: pytest -v
+
+      - name: Audit dependencies
+        run: |
+          pip install pip-audit
+          # 2027-01-01: no fixed pillow exists yet, and this tool never calls ImageMath, the part with the flaw.
+          pip-audit --ignore-vuln CVE-2026-137940
